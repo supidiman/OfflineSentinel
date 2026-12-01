@@ -4,12 +4,50 @@
 
 **An offline, RAG-supported, agent-based system for detecting malicious code and zero-day vulnerabilities**
 
-Team: **Furkan Arfat** (Scripting Languages) · **Nehir Çelikel** (Secure Coding) · **Zeynep Büşra Yılmaz** (Secure Coding)
+Team: **Furkan Arfat** (Scripting Languages) · **Nehir Çelikel** (Secure Coding) · **Zeynep Yılmaz** (Secure Coding)
 
 OfflineSentinel reads source code **without running it** and decides whether it is **CLEAN**, **VULNERABLE**
 (a legitimate program with an exploitable mistake) or **MALICIOUS** (written to cause harm). Every finding has
 a CWE number, a line number, a confidence level and a fix. Everything runs locally on the CPU: no internet,
 no commercial model, no cloud service.
+
+## Quick start
+
+Requirements: Windows 10/11, 16 GB RAM, [Ollama](https://ollama.com/download),
+[Docker Desktop](https://www.docker.com/products/docker-desktop) (WSL 2), Python 3 (only for the tests).
+Internet is needed **only** for steps 1 and 3; everything after that runs offline.
+Full step-by-step guide: **[INSTALL.md](INSTALL.md)**.
+
+```powershell
+# in the project folder
+ollama pull qwen3:8b                                                   # 1. models (~6 GB)
+ollama pull qwen3-embedding:0.6b
+powershell -ExecutionPolicy Bypass -File .\model\build_model.ps1      # 2. creates the "offlinesentinel" model
+powershell -ExecutionPolicy Bypass -File .\setup\start_webui.ps1      # 3. starts Open WebUI → http://localhost:3000
+```
+
+Then in Open WebUI (http://localhost:3000, the first account is the admin):
+
+1. **Workspace → Knowledge → +** `OfflineSentinel-KB` → upload all files of `knowledge-base/cwe/` and `knowledge-base/malware/` (40 files).
+2. **Admin Panel → Functions → +** → paste `filter/offlinesentinel_filter.py` → Save → switch it **on**.
+3. **Workspace → Models → +**: base model `offlinesentinel:latest`, system prompt = content of `model/system_prompt.md`,
+   knowledge `OfflineSentinel-KB`, filter **OfflineSentinel Static Pre-Scan**,
+   Advanced Params → **Function Calling: Legacy**, **think: Off**.
+4. Your name → **Settings → Interface** → **Rich Text Input for Chat: off** (otherwise pasted code loses blank lines).
+
+**Use:** New Chat → model **OfflineSentinel** → paste the code → answer in ~5 s (GPU) or ~35 s (CPU):
+
+```
+VERDICT: VULNERABLE
+Purpose: Parses a packet and copies the payload into a fixed buffer.
+Findings:
+- [CWE-787] line 10 — loop index bounded by an attacker-controlled length writes past buf[64] — confidence: high
+Fix:
+Check len < sizeof(buf) and use i < len.
+```
+
+Above the answer a status line shows the pre-scan (`OfflineSentinel pre-scan: VULNERABLE · 2 items`); under it, the
+knowledge-base documents used. Use a new chat for every analysis.
 
 ## How it works
 
@@ -97,6 +135,44 @@ OfflineSentinel kaynak kodu **çalıştırmadan** okur ve kodun **CLEAN** (temiz
 ama istismar edilebilir bir hata içeriyor) veya **MALICIOUS** (zarar vermek için yazılmış) olduğuna karar verir.
 Her bulgu bir CWE numarası, satır numarası, güven seviyesi ve düzeltme önerisi içerir. Her şey yerel olarak
 CPU üzerinde çalışır: internet, ticari model veya bulut servisi kullanılmaz.
+
+## Hızlı kurulum
+
+Gereksinimler: Windows 10/11, 16 GB RAM, [Ollama](https://ollama.com/download),
+[Docker Desktop](https://www.docker.com/products/docker-desktop) (WSL 2), Python 3 (sadece testler için).
+İnternet **sadece** 1. ve 3. adımlarda gerekir; sonrası tamamen internetsiz çalışır.
+Ayrıntılı adım adım kurulum: **[INSTALL.md](INSTALL.md)**.
+
+```powershell
+# proje klasöründe
+ollama pull qwen3:8b                                                   # 1. modeller (~6 GB)
+ollama pull qwen3-embedding:0.6b
+powershell -ExecutionPolicy Bypass -File .\model\build_model.ps1      # 2. "offlinesentinel" modelini oluşturur
+powershell -ExecutionPolicy Bypass -File .\setup\start_webui.ps1      # 3. Open WebUI'yi başlatır → http://localhost:3000
+```
+
+Sonra Open WebUI'de (http://localhost:3000, ilk açılan hesap yönetici olur):
+
+1. **Çalışma Alanı → Bilgi → Oluştur** `OfflineSentinel-KB` → `knowledge-base/cwe/` ve `knowledge-base/malware/` klasörlerindeki tüm dosyaları yükle (40 dosya).
+2. **Yönetici Paneli → Fonksiyonlar → +** → `filter/offlinesentinel_filter.py` içeriğini yapıştır → Kaydet → anahtarı **aç**.
+3. **Çalışma Alanı → Modeller → Oluştur**: temel model `offlinesentinel:latest`, sistem promptu = `model/system_prompt.md` içeriği,
+   bilgi `OfflineSentinel-KB`, filtre **OfflineSentinel Static Pre-Scan**,
+   Gelişmiş Parametreler → **Fonksiyon Çağırma: Eski Sürüm (Legacy)**, **think: Kapalı**.
+4. Adın → **Ayarlar → Arayüz** → **Sohbet için Zengin Metin Girişi: kapalı** (açıkken yapıştırılan kodun boş satırları silinir).
+
+**Kullanım:** Yeni Sohbet → model **OfflineSentinel** → kodu yapıştır → cevap ~5 sn (GPU) veya ~35 sn (CPU) içinde gelir:
+
+```
+VERDICT: VULNERABLE
+Purpose: Parses a packet and copies the payload into a fixed buffer.
+Findings:
+- [CWE-787] line 10 — loop index bounded by an attacker-controlled length writes past buf[64] — confidence: high
+Fix:
+Check len < sizeof(buf) and use i < len.
+```
+
+Cevabın üstünde ön taramanın durum satırı (`OfflineSentinel pre-scan: VULNERABLE · 2 items`), altında kullanılan
+bilgi tabanı dokümanları görünür. Her analiz için yeni sohbet aç.
 
 ## Nasıl çalışır
 
