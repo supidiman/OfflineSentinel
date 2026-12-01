@@ -2,7 +2,7 @@
 
 **An offline, RAG-supported, agent-based system for detecting malicious code and zero-day vulnerabilities**
 
-Team: **Furkan Arfat** (Scripting Languages) · **Nehir Çelikel** (Secure Coding) · **Zeynep Yılmaz** (Secure Coding)
+Team: **Furkan Arfat** (Scripting Languages) · **Nehir Çelikel** (Secure Coding) · **Zeynep Büşra Yılmaz** (Secure Coding)
 
 OfflineSentinel reads source code **without running it** and decides whether it is **CLEAN**, **VULNERABLE**
 (a legitimate program with an exploitable mistake) or **MALICIOUS** (written to cause harm). Every finding has
