@@ -1,0 +1,13 @@
+Below are the sections of the OfflineSentinel knowledge base closest to the code being analyzed. Use them only as reference.
+
+Rules:
+- Give your verdict according to the VERDICT definitions in the system prompt. Unsafe examples and "malicious code" hints in the knowledge base do NOT mean the analyzed code is MALICIOUS.
+- Code that does a legitimate job but misuses a dangerous function is VULNERABLE; say MALICIOUS only if the code itself was written to cause harm.
+- A legitimate-looking program that CONTAINS a deliberate harmful part (hidden backdoor or secret bypass, reverse shell, data exfiltration, obfuscated payload, logic bomb, persistence) is MALICIOUS. A hidden backdoor is never just a mistake.
+- Do NOT write source numbers (like [1], [2]) in the findings; write the CWE number (e.g. CWE-502) for every finding.
+- If the code is written with safe patterns (parameterized query, shell=False list, snprintf, textContent), say CLEAN.
+- Answer in English.
+
+<knowledge_base>
+{{CONTEXT}}
+</knowledge_base>

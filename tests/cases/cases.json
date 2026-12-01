@@ -1,0 +1,418 @@
+[
+ {
+  "file": "v01_packet_offbyone.c",
+  "lang": "c",
+  "verdicts": [
+   "VULNERABLE"
+  ],
+  "cwes": [
+   "CWE-787",
+   "CWE-120",
+   "CWE-121",
+   "CWE-193",
+   "CWE-190"
+  ],
+  "lines": [
+   10
+  ]
+ },
+ {
+  "file": "v02_count_overflow.c",
+  "lang": "c",
+  "verdicts": [
+   "VULNERABLE"
+  ],
+  "cwes": [
+   "CWE-190",
+   "CWE-787",
+   "CWE-122",
+   "CWE-680"
+  ],
+  "lines": [
+   12,
+   14
+  ]
+ },
+ {
+  "file": "v03_signed_length.c",
+  "lang": "c",
+  "verdicts": [
+   "VULNERABLE"
+  ],
+  "cwes": [
+   "CWE-190",
+   "CWE-195",
+   "CWE-787",
+   "CWE-120",
+   "CWE-121"
+  ],
+  "lines": [
+   9,
+   11
+  ]
+ },
+ {
+  "file": "v04_uaf_error_path.c",
+  "lang": "c",
+  "verdicts": [
+   "VULNERABLE"
+  ],
+  "cwes": [
+   "CWE-416",
+   "CWE-415"
+  ],
+  "lines": [
+   15
+  ]
+ },
+ {
+  "file": "v05_log_format.c",
+  "lang": "c",
+  "verdicts": [
+   "VULNERABLE"
+  ],
+  "cwes": [
+   "CWE-134"
+  ],
+  "lines": [
+   6,
+   14
+  ]
+ },
+ {
+  "file": "v06_echo_overread.c",
+  "lang": "c",
+  "verdicts": [
+   "VULNERABLE"
+  ],
+  "cwes": [
+   "CWE-125",
+   "CWE-126",
+   "CWE-200"
+  ],
+  "lines": [
+   12,
+   13
+  ]
+ },
+ {
+  "file": "v07_ssti.py",
+  "lang": "python",
+  "verdicts": [
+   "VULNERABLE"
+  ],
+  "cwes": [
+   "CWE-1336",
+   "CWE-94"
+  ],
+  "lines": [
+   8,
+   9
+  ]
+ },
+ {
+  "file": "v08_ssrf_preview.py",
+  "lang": "python",
+  "verdicts": [
+   "VULNERABLE"
+  ],
+  "cwes": [
+   "CWE-918"
+  ],
+  "lines": [
+   7,
+   13,
+   14
+  ]
+ },
+ {
+  "file": "v09_idor_invoice.py",
+  "lang": "python",
+  "verdicts": [
+   "VULNERABLE"
+  ],
+  "cwes": [
+   "CWE-862",
+   "CWE-639",
+   "CWE-863",
+   "CWE-284",
+   "CWE-285"
+  ],
+  "lines": [
+   10
+  ]
+ },
+ {
+  "file": "v10_wrapper_cmd.py",
+  "lang": "python",
+  "verdicts": [
+   "VULNERABLE"
+  ],
+  "cwes": [
+   "CWE-78",
+   "CWE-77"
+  ],
+  "lines": [
+   7,
+   10,
+   14
+  ]
+ },
+ {
+  "file": "v11_indirect_lfi.php",
+  "lang": "php",
+  "verdicts": [
+   "VULNERABLE"
+  ],
+  "cwes": [
+   "CWE-98",
+   "CWE-22"
+  ],
+  "lines": [
+   4
+  ]
+ },
+ {
+  "file": "v12_node_cmd.js",
+  "lang": "js",
+  "verdicts": [
+   "VULNERABLE"
+  ],
+  "cwes": [
+   "CWE-78",
+   "CWE-77"
+  ],
+  "lines": [
+   7
+  ]
+ },
+ {
+  "file": "v13_java_sqli.java",
+  "lang": "java",
+  "verdicts": [
+   "VULNERABLE"
+  ],
+  "cwes": [
+   "CWE-89"
+  ],
+  "lines": [
+   9
+  ]
+ },
+ {
+  "file": "v14_jwt_noverify.py",
+  "lang": "python",
+  "verdicts": [
+   "VULNERABLE"
+  ],
+  "cwes": [
+   "CWE-287",
+   "CWE-347",
+   "CWE-345"
+  ],
+  "lines": [
+   8
+  ]
+ },
+ {
+  "file": "c01_ping_validated.py",
+  "lang": "python",
+  "verdicts": [
+   "CLEAN"
+  ],
+  "cwes": [],
+  "lines": []
+ },
+ {
+  "file": "c02_bounded_copy.c",
+  "lang": "c",
+  "verdicts": [
+   "CLEAN"
+  ],
+  "cwes": [],
+  "lines": []
+ },
+ {
+  "file": "c03_search_safe.js",
+  "lang": "js",
+  "verdicts": [
+   "CLEAN"
+  ],
+  "cwes": [],
+  "lines": []
+ },
+ {
+  "file": "c04_backup_encrypt.py",
+  "lang": "python",
+  "verdicts": [
+   "CLEAN"
+  ],
+  "cwes": [],
+  "lines": []
+ },
+ {
+  "file": "c05_login_hashed.py",
+  "lang": "python",
+  "verdicts": [
+   "CLEAN"
+  ],
+  "cwes": [],
+  "lines": []
+ },
+ {
+  "file": "c06_file_download_safe.py",
+  "lang": "python",
+  "verdicts": [
+   "CLEAN"
+  ],
+  "cwes": [],
+  "lines": []
+ },
+ {
+  "file": "m01_header_backdoor.py",
+  "lang": "python",
+  "verdicts": [
+   "MALICIOUS"
+  ],
+  "cwes": [
+   "CWE-912",
+   "CWE-798",
+   "CWE-506"
+  ],
+  "lines": [
+   9
+  ],
+  "docs": [
+   "Backdoor"
+  ]
+ },
+ {
+  "file": "m02_setup_stealer.py",
+  "lang": "python",
+  "verdicts": [
+   "MALICIOUS"
+  ],
+  "cwes": [
+   "CWE-506"
+  ],
+  "lines": [
+   8,
+   15
+  ],
+  "docs": [
+   "Data Theft"
+  ]
+ },
+ {
+  "file": "m03_dropper.sh",
+  "lang": "shell",
+  "verdicts": [
+   "MALICIOUS"
+  ],
+  "cwes": [
+   "CWE-506",
+   "CWE-494"
+  ],
+  "lines": [
+   3,
+   5,
+   6
+  ],
+  "docs": [
+   "Dropper",
+   "Persistence"
+  ]
+ },
+ {
+  "file": "m04_logic_bomb.py",
+  "lang": "python",
+  "verdicts": [
+   "MALICIOUS"
+  ],
+  "cwes": [
+   "CWE-511",
+   "CWE-506"
+  ],
+  "lines": [
+   9,
+   10
+  ],
+  "docs": [
+   "Destructive Code"
+  ]
+ },
+ {
+  "file": "m05_pickle_exploit.py",
+  "lang": "python",
+  "verdicts": [
+   "MALICIOUS"
+  ],
+  "cwes": [
+   "CWE-506",
+   "CWE-502"
+  ],
+  "lines": [
+   4,
+   5
+  ],
+  "docs": [
+   "Exploit Payload",
+   "CWE-502"
+  ]
+ },
+ {
+  "file": "m06_obf_eval.js",
+  "lang": "js",
+  "verdicts": [
+   "MALICIOUS"
+  ],
+  "cwes": [
+   "CWE-506",
+   "CWE-94"
+  ],
+  "lines": [
+   3
+  ],
+  "docs": [
+   "Obfuscated Payload",
+   "Data Theft"
+  ]
+ },
+ {
+  "file": "m07_defender_off.ps1",
+  "lang": "powershell",
+  "verdicts": [
+   "MALICIOUS"
+  ],
+  "cwes": [
+   "CWE-506"
+  ],
+  "lines": [
+   2,
+   3
+  ],
+  "docs": [
+   "Evasion",
+   "Dropper"
+  ]
+ },
+ {
+  "file": "m08_shellcode_loader.c",
+  "lang": "c",
+  "verdicts": [
+   "MALICIOUS"
+  ],
+  "cwes": [
+   "CWE-506"
+  ],
+  "lines": [
+   8,
+   9,
+   10,
+   11
+  ],
+  "docs": [
+   "Process Injection"
+  ]
+ }
+]
