@@ -1,7 +1,7 @@
 """
 title: OfflineSentinel Static Pre-Scan
 author: Furkan Arfat, Nehir Çelikel, Zeynep Yılmaz
-version: 1.3.0
+version: 1.3.1
 license: MIT
 description: Runs before the LLM on every message. Numbers the lines of pasted code, runs an offline static analysis (CWE rules, taint/data-flow, malicious behavior chains, de-obfuscation, safe-pattern detection) and attaches a short report for the model. Never executes the analyzed code. Standard library only (no pip install needed offline).
 """
@@ -892,7 +892,7 @@ def analyze(code: str, lang_hint: str = "", max_findings: int = 25) -> dict:
     else:
         verdict = "NO RULE MATCHED (not proof of CLEAN; still trace the data flow)"
 
-    return {"lang": lang, "lines": len(raw_lines), "verdict": verdict, "chains": chains, "taint": taint,
+    return {"lang": lang, "lines": len(code.rstrip("\n").split("\n")), "verdict": verdict, "chains": chains, "taint": taint,
             "hidden": hidden, "findings": findings, "safe": safe, "note": note, "max": max_findings}
 
 

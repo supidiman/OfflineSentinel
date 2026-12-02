@@ -1,22 +1,39 @@
 # OfflineSentinel
 
-[English](#offlinesentinel) · [Türkçe](#offlinesentinel-türkçe)
+**Group 6** · [English](#offlinesentinel) · [Türkçe](#offlinesentinel-türkçe)
 
 **An offline, RAG-supported, agent-based system for detecting malicious code and zero-day vulnerabilities**
 
-Team: **Furkan Arfat** (Scripting Languages) · **Nehir Çelikel** (Secure Coding) · **Zeynep Yılmaz** (Secure Coding)
+Team: **Furkan Tayyip Arfat** (Scripting Languages) · **Nehir Çelikel** (Secure Coding) · **Zeynep Büşra Yılmaz** (Secure Coding)
 
 OfflineSentinel reads source code **without running it** and decides whether it is **CLEAN**, **VULNERABLE**
 (a legitimate program with an exploitable mistake) or **MALICIOUS** (written to cause harm). Every finding has
 a CWE number, a line number, a confidence level and a fix. Everything runs locally on the CPU: no internet,
 no commercial model, no cloud service.
 
+## Project information
+
+| | |
+|---|---|
+| **Group No** | 6 |
+| **Members** | Furkan Tayyip Arfat (21118080742) · Nehir Çelikel (22118080087) · Zeynep Büşra Yılmaz (22118080076) |
+| **Courses** | Secure Coding · Scripting Languages (joint group project) |
+| **University** | Gazi University, Department of Computer Engineering |
+| **License** | MIT, see [LICENSE](LICENSE) |
+
+## Deliverables
+
+- **[rag.zip](rag.zip)**: the RAG package: knowledge base (40 documents), static pre-scan filter, Ollama model
+  definition, Open WebUI setup scripts (Windows + Linux/WSL), command-line RAG tool, examples and the tutorial.
+- **[HOW_TO_IMPLEMENT.md](HOW_TO_IMPLEMENT.md)**: tutorial (Turkish): how the RAG is embedded with Ollama, how it is
+  connected to the model, with example runs, for Windows + Open WebUI, Ollama only, and Ubuntu WSL.
+
 ## Quick start
 
 Requirements: Windows 10/11, 16 GB RAM, [Ollama](https://ollama.com/download),
 [Docker Desktop](https://www.docker.com/products/docker-desktop) (WSL 2), Python 3 (only for the tests).
 Internet is needed **only** for steps 1 and 3; everything after that runs offline.
-Full step-by-step guide: **[INSTALL.md](INSTALL.md)**.
+Full step-by-step guide: **[INSTALL.md](INSTALL.md)**. Without Open WebUI or on Ubuntu WSL: **[HOW_TO_IMPLEMENT.md](HOW_TO_IMPLEMENT.md)** (`tools/rag_cli.py`).
 
 ```powershell
 # in the project folder
@@ -89,6 +106,9 @@ Each layer covers the blind spots of the others.
 | `knowledge-base/malware/` | 14 malicious behavior documents + decision guide | Zeynep |
 | `tests/` | `rag_test.py` evaluation, 14 built-in + 28 hard cases | Zeynep, Nehir |
 | `INSTALL.md` | Step-by-step installation for the evaluator | all |
+| `tools/` | `rag_cli.py` (embed / search / analyze with Ollama, no Open WebUI), `make_rag_zip.py` (builds rag.zip) | Furkan |
+| `HOW_TO_IMPLEMENT.md`, `rag.zip` | Tutorial and delivery package | all |
+| `*.ps1` / `*.sh` | Windows and Linux/WSL versions of the setup scripts | Furkan |
 
 ## Evaluation
 
@@ -123,25 +143,46 @@ Malicious samples use reserved addresses (`*.invalid`, documentation IP ranges) 
 - Open WebUI runs with `OFFLINE_MODE`, web search off, telemetry off, persistent config off.
 - The filter cannot crash a chat: on any internal error it passes the message through unchanged.
 
+## License
+
+MIT License, Copyright (c) 2026 Furkan Tayyip Arfat, Nehir Çelikel, Zeynep Büşra Yılmaz. See [LICENSE](LICENSE).
+
 ---
 
 # OfflineSentinel (Türkçe)
 
 **İnternetsiz çalışan, RAG destekli, ajan tabanlı zararlı kod ve sıfır gün açığı tespit sistemi**
 
-Ekip: **Furkan Arfat** (Betik Dilleri) · **Nehir Çelikel** (Güvenli Kodlama) · **Zeynep Yılmaz** (Güvenli Kodlama)
+Ekip: **Furkan Tayyip Arfat** (Betik Dilleri) · **Nehir Çelikel** (Güvenli Kodlama) · **Zeynep Büşra Yılmaz** (Güvenli Kodlama)
 
 OfflineSentinel kaynak kodu **çalıştırmadan** okur ve kodun **CLEAN** (temiz), **VULNERABLE** (meşru bir program
 ama istismar edilebilir bir hata içeriyor) veya **MALICIOUS** (zarar vermek için yazılmış) olduğuna karar verir.
 Her bulgu bir CWE numarası, satır numarası, güven seviyesi ve düzeltme önerisi içerir. Her şey yerel olarak
 CPU üzerinde çalışır: internet, ticari model veya bulut servisi kullanılmaz.
 
+## Proje bilgileri
+
+| | |
+|---|---|
+| **Grup No** | 6 |
+| **Üyeler** | Furkan Tayyip Arfat (21118080742) · Nehir Çelikel (22118080087) · Zeynep Büşra Yılmaz (22118080076) |
+| **Dersler** | Secure Coding · Scripting Languages (ortak grup projesi) |
+| **Üniversite** | Gazi Üniversitesi, Bilgisayar Mühendisliği Bölümü |
+| **Lisans** | MIT, bkz. [LICENSE](LICENSE) |
+
+## Teslim dosyaları
+
+- **[rag.zip](rag.zip)**: RAG paketi: bilgi tabanı (40 doküman), statik ön tarama filtresi, Ollama model tanımı,
+  Open WebUI kurulum betikleri (Windows + Linux/WSL), komut satırı RAG aracı, örnekler ve tutorial.
+- **[HOW_TO_IMPLEMENT.md](HOW_TO_IMPLEMENT.md)**: tutorial: RAG'ın Ollama ile nasıl embed edildiği ve modele nasıl
+  bağlandığı, örnek çalıştırmalarla; Windows + Open WebUI, sadece Ollama ve Ubuntu WSL için.
+
 ## Hızlı kurulum
 
 Gereksinimler: Windows 10/11, 16 GB RAM, [Ollama](https://ollama.com/download),
 [Docker Desktop](https://www.docker.com/products/docker-desktop) (WSL 2), Python 3 (sadece testler için).
 İnternet **sadece** 1. ve 3. adımlarda gerekir; sonrası tamamen internetsiz çalışır.
-Ayrıntılı adım adım kurulum: **[INSTALL.md](INSTALL.md)**.
+Ayrıntılı adım adım kurulum: **[INSTALL.md](INSTALL.md)**. Open WebUI olmadan veya Ubuntu WSL'de: **[HOW_TO_IMPLEMENT.md](HOW_TO_IMPLEMENT.md)** (`tools/rag_cli.py`).
 
 ```powershell
 # proje klasöründe
@@ -214,6 +255,9 @@ hataları, yetkilendirme, niyet). Her katman diğerlerinin kör noktalarını ka
 | `knowledge-base/malware/` | 14 zararlı davranış dokümanı + karar rehberi | Zeynep |
 | `tests/` | `rag_test.py` değerlendirmesi, 14 hazır + 28 zor vaka | Zeynep, Nehir |
 | `INSTALL.md` | Değerlendirici için adım adım kurulum | hepsi |
+| `tools/` | `rag_cli.py` (Ollama ile embed / arama / analiz, Open WebUI'siz), `make_rag_zip.py` (rag.zip'i üretir) | Furkan |
+| `HOW_TO_IMPLEMENT.md`, `rag.zip` | Tutorial ve teslim paketi | hepsi |
+| `*.ps1` / `*.sh` | Kurulum betiklerinin Windows ve Linux/WSL sürümleri | Furkan |
 
 ## Değerlendirme
 
@@ -248,3 +292,7 @@ adresler (`*.invalid`, dokümantasyon IP aralıkları) ve zararsız komutlar kul
 - Analiz edilen kod hiçbir zaman çalıştırılmaz (sandbox gerekmez, kaçılacak bir ortam yoktur).
 - Open WebUI `OFFLINE_MODE` ile, web araması, telemetri ve kalıcı ayarlar kapalı olarak çalışır.
 - Filtre bir sohbeti çökertemez: herhangi bir iç hatada mesajı değiştirmeden geçirir.
+
+## Lisans
+
+MIT Lisansı, Telif Hakkı (c) 2026 Furkan Tayyip Arfat, Nehir Çelikel, Zeynep Büşra Yılmaz. Bkz. [LICENSE](LICENSE).
