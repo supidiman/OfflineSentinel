@@ -21,6 +21,8 @@ param(
     [string]$ModelName = "OfflineSentinel",
     [string]$BaseModel = "offlinesentinel:latest",
     [string]$FunctionId = "offlinesentinel_static_prescan",
+    [string]$OllamaUrl = "http://localhost:11434",
+    [string]$EmbedModel = "qwen3-embedding:0.6b",
     [switch]$NoUpload   # do not upload missing knowledge-base files (check only)
 )
 $ErrorActionPreference = "Stop"
@@ -183,7 +185,7 @@ if ($todo.Count -gt 0 -and -not $NoUpload) {
     foreach ($f in $todo) {
         $i++
         $done = $false
-        for ($try = 1; $try -le 3 -and -not $done; $try++) {
+        for ($try = 1; $try -le 4 -and -not $done; $try++) {
             try {
                 $file = UploadFile $f.FullName $kb.id
                 $st = $null
@@ -196,8 +198,14 @@ if ($todo.Count -gt 0 -and -not $NoUpload) {
             } catch {
                 $msg = ErrText $_
                 if ($msg -match "[Dd]uplicate") { $done = $true; Write-Host ("  [{0,2}/{1}] {2} (zaten var)" -f $i, $todo.Count, $f.Name); break }
-                Write-Host ("  [{0,2}/{1}] {2}: deneme {3}/3 basarisiz: {4}" -f $i, $todo.Count, $f.Name, $try, $msg) -ForegroundColor Yellow
-                Start-Sleep -Seconds (5 * $try)
+                Write-Host ("  [{0,2}/{1}] {2}: deneme {3}/4 basarisiz: {4}" -f $i, $todo.Count, $f.Name, $try, $msg) -ForegroundColor Yellow
+                # A crashed Ollama runner stays registered and fails every later request instantly:
+                # unload the embedding model (same as "ollama stop") so the next try starts a fresh runner
+                try {
+                    $unload = [Text.Encoding]::UTF8.GetBytes('{"model":"' + $EmbedModel + '","keep_alive":0}')
+                    Invoke-WebRequest -UseBasicParsing -Uri "$OllamaUrl/api/generate" -Method POST -ContentType "application/json" -Body $unload -TimeoutSec 30 | Out-Null
+                } catch { }
+                Start-Sleep -Seconds (3 * $try)
             }
         }
     }
