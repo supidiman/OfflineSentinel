@@ -488,7 +488,7 @@ Tekrar üretmek için: `python -I tests/rag_test.py --llm --static [--cpu]` (dep
 | `model "offlinesentinel" not found` | `.\model\build_model.ps1` (Windows) veya Bölüm 6.4'teki `build_model.sh` |
 | Open WebUI'de cevapta VERDICT formatı yok / kaynak yok / satırlar kayıyor | `configure_webui.ps1`'i tekrar çalıştırın ve kontrol listesine bakın; tarayıcıyı yenileyin (F5) |
 | `configure_webui.ps1`: bilgi tabanı bulunamadı / dosya eksik | Bilgi tabanını tam olarak `OfflineSentinel-KB` adıyla oluşturun, listelenen dosyaları yükleyip betiği tekrar çalıştırın |
-| Bilgi tabanı yüklerken `Ollama embed error ... forcibly closed` | Embedding GPU'da çöktü. GPU sürücüsünü güncelleyin ya da Ollama'yı CPU'da çalıştırın: görev çubuğundan Ollama'dan çıkın, açık kalacak bir PowerShell'de `$env:CUDA_VISIBLE_DEVICES="-1"; ollama serve`, başarısız dosyaları tek tek tekrar yükleyin |
+| Bilgi tabanı yüklerken `Ollama embed error ... forcibly closed` | Bazı Ollama sürümleri (Windows'ta 0.40.13'te görüldü) tek istekte birden fazla parça gelince çöküyor. `start_webui.ps1` parçaları tek tek gönderir; konteyner bu ayardan önce oluşturulduysa `.\setup\start_webui.ps1 -Recreate` (veriler silinmez), sonra başarısız dosyaları tekrar yükleyin |
 | Yeniden başlattıktan sonra `could not connect to ollama` | Başlat menüsünden Ollama uygulamasını açın |
 | `cd ...\Desktop\...` bulunamadı | Masaüstü OneDrive içinde olabilir (`$HOME\OneDrive\Desktop`); projeyi `$HOME\OfflineSentinel`'e klonlayın |
 | Docker: "Virtual Machine Platform is not enabled" / "WSL not installed" | Yönetici PowerShell: `wsl --install --no-distribution`, yeniden başlatın |

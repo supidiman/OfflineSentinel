@@ -56,6 +56,9 @@ Query: " \
     -e CHUNK_SIZE=1000 \
     -e CHUNK_OVERLAP=150 \
     -e RAG_TOP_K=4 \
+    -e RAG_EMBEDDING_BATCH_SIZE=1 \
+    -e ENABLE_ASYNC_EMBEDDING=false \
+    -e RAG_EMBEDDING_CONCURRENT_REQUESTS=1 \
     -e OFFLINE_MODE=true \
     -e HF_HUB_OFFLINE=1 \
     -e ENABLE_WEB_SEARCH=false \

@@ -147,7 +147,7 @@ Older or lower-core processors take longer. After the first analysis the model s
 | `localhost:3000` does not open | Is Docker Desktop running (*Engine running*)? Then run `start_webui.ps1` again. Logs: `docker logs open-webui` |
 | Docker: *WSL not installed* / *Virtual Machine Platform* | Admin PowerShell: `wsl --install --no-distribution`, restart the computer. |
 | `could not connect to ollama` after a restart | Open the Ollama app from the Start menu. |
-| Knowledge upload: `Ollama embed error ... forcibly closed` | The embedding runner crashed on the GPU. Update the GPU driver, or run Ollama on CPU: quit Ollama (tray icon), then `$env:CUDA_VISIBLE_DEVICES="-1"; ollama serve` in a PowerShell window you keep open, and upload the failed files again one by one. |
+| Knowledge upload: `Ollama embed error ... forcibly closed` | Some Ollama versions crash when several chunks are embedded in one request. `start_webui.ps1` sends one chunk at a time; if the container was created before this setting, run `.\setup\start_webui.ps1 -Recreate` (data is kept) and upload the failed files again. |
 | `configure_webui.ps1`: knowledge base not found / files missing | Create `OfflineSentinel-KB` exactly with this name and upload the listed files, then run it again. |
 | `configure_webui.ps1` fails | Do the steps in Appendix B by hand. |
 | `offlinesentinel` is not in the model list | Is Ollama running (`ollama list`)? Run `.\model\build_model.ps1`. |

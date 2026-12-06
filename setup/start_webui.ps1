@@ -32,6 +32,8 @@ if ($var) {
     # ENABLE_PERSISTENT_CONFIG=false: settings are read from here on every start (every install is identical)
     # Query/title/tag/follow-up generation is off: each is one extra LLM call on the CPU,
     #   and query generation also breaks retrieval for code analysis.
+    # Embedding one chunk per request, one request at a time: some Ollama versions (seen on 0.40.13, Windows)
+    #   crash the runner when several inputs arrive together ("forcibly closed" during upload).
     # RAG template: the default template asks for [1]-style source numbers, which breaks the CWE format
     $ragTemplate = Get-Content -Raw -Encoding utf8 (Join-Path $PSScriptRoot "rag_template.txt")
     $ragTemplate = $ragTemplate.Replace("`r", "").Replace('"', "'")
@@ -63,6 +65,9 @@ if ($var) {
         -e CHUNK_SIZE=1000 `
         -e CHUNK_OVERLAP=150 `
         -e RAG_TOP_K=4 `
+        -e RAG_EMBEDDING_BATCH_SIZE=1 `
+        -e ENABLE_ASYNC_EMBEDDING=false `
+        -e RAG_EMBEDDING_CONCURRENT_REQUESTS=1 `
         -e OFFLINE_MODE=true `
         -e HF_HUB_OFFLINE=1 `
         -e ENABLE_WEB_SEARCH=false `
