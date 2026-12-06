@@ -40,14 +40,14 @@ Full step-by-step guide: **[INSTALL.md](INSTALL.md)**. Without Open WebUI or on 
 powershell -ExecutionPolicy Bypass -File .\setup\install.ps1          # 1. models + offlinesentinel + Open WebUI
 ```
 
-2. In **http://localhost:3000** sign up (the first account is the admin) → **Workspace → Knowledge → +**
-   `OfflineSentinel-KB` → upload the 40 files of `knowledge-base/cwe/` and `knowledge-base/malware/`.
+2. In **http://localhost:3000** sign up (the first account is the admin).
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\setup\configure_webui.ps1  # 3. filter + model + settings, automatic
+powershell -ExecutionPolicy Bypass -File .\setup\configure_webui.ps1  # 3. knowledge base + filter + model, automatic
 ```
 
-Step 3 adds and enables the static pre-scan filter, creates the **OfflineSentinel** model (system prompt,
+Step 3 creates the knowledge base `OfflineSentinel-KB` and uploads the 40 documents (embedded on this computer
+by Open WebUI with `qwen3-embedding:0.6b`), adds and enables the static pre-scan filter, creates the **OfflineSentinel** model (system prompt,
 knowledge base, filter, Function Calling = Legacy, think = Off) and turns Rich Text Input off, through
 Open WebUI's local API. (Manual alternative: INSTALL.md, Appendix B.)
 
@@ -188,14 +188,14 @@ Ayrıntılı adım adım kurulum: **[INSTALL.md](INSTALL.md)**. Open WebUI olmad
 powershell -ExecutionPolicy Bypass -File .\setup\install.ps1          # 1. modeller + offlinesentinel + Open WebUI
 ```
 
-2. **http://localhost:3000** adresinde hesap aç (ilk hesap yönetici olur) → **Çalışma Alanı → Bilgi → Oluştur**
-   `OfflineSentinel-KB` → `knowledge-base/cwe/` ve `knowledge-base/malware/` klasörlerindeki 40 dosyayı yükle.
+2. **http://localhost:3000** adresinde hesap aç (ilk hesap yönetici olur).
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\setup\configure_webui.ps1  # 3. filtre + model + ayarlar, otomatik
+powershell -ExecutionPolicy Bypass -File .\setup\configure_webui.ps1  # 3. bilgi tabanı + filtre + model, otomatik
 ```
 
-3. adım, Open WebUI'nin yerel API'si üzerinden statik ön tarama filtresini ekleyip açar, **OfflineSentinel**
+3. adım, Open WebUI'nin yerel API'si üzerinden `OfflineSentinel-KB` bilgi tabanını oluşturup 40 dokümanı yükler
+(Open WebUI bunları bu bilgisayarda `qwen3-embedding:0.6b` ile embed eder), statik ön tarama filtresini ekleyip açar, **OfflineSentinel**
 modelini oluşturur (sistem promptu, bilgi tabanı, filtre, Fonksiyon Çağırma = Legacy, think = Kapalı) ve
 Zengin Metin Girişi'ni kapatır. (Elle yapmak için: INSTALL.md, Ek B.)
 

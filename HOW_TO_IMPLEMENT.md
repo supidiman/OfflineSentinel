@@ -143,13 +143,10 @@ Sonunda `Ready: http://localhost:3000` yazar. GPU sürücüsü sorun çıkarırs
 > Bilgisayarda Open WebUI zaten kuruluysa: `.\setup\start_webui.ps1 -Recreate` bu ayarları mevcut kuruluma
 > uygular (hesaplar ve bilgi tabanları silinmez).
 
-### 4.2 Hesap aç ve bilgi tabanını embed et (tarayıcıda)
+### 4.2 Hesap aç (tarayıcıda)
 **http://localhost:3000** → hesap oluşturun (ilk hesap yönetici olur, sadece bu bilgisayarda saklanır).
-**Çalışma Alanı → Bilgi → Oluştur** → ad: `OfflineSentinel-KB` → `knowledge-base/cwe/` (26) ve
-`knowledge-base/malware/` (14) klasörlerindeki **40 dosyayı** sürükleyin. Open WebUI her dosyayı parçalara böler
-ve Ollama'daki `qwen3-embedding:0.6b` ile embed eder; dosyaların işlenmesi birkaç saniye sürer.
 
-### 4.3 Filtreyi ve modeli otomatik bağla
+### 4.3 Bilgi tabanını embed et, filtreyi ve modeli bağla (otomatik)
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\setup\configure_webui.ps1
 ```
@@ -158,8 +155,8 @@ Open WebUI e-posta ve şifrenizi sorar (sadece `localhost:3000`'e gönderilir) v
 
 | Ayar | Değer |
 |---|---|
+| Bilgi tabanı | `OfflineSentinel-KB` oluşturulur; `knowledge-base/cwe/` (26) ve `knowledge-base/malware/` (14) dokümanları tek tek yüklenir. Open WebUI her dosyayı 1000 karakterlik parçalara böler ve Ollama'daki `qwen3-embedding:0.6b` ile embed eder. Zaten yüklü olanlar atlanır, hata verenler tekrar denenir |
 | Fonksiyonlar | **OfflineSentinel Static Pre-Scan** filtresi eklenir ve açılır |
-| Bilgi tabanı kontrolü | `OfflineSentinel-KB` içinde 40 dokümanın hepsi var mı; eksikse listeler |
 | Model | **OfflineSentinel**, temel model `offlinesentinel:latest` |
 | Sistem Promptu | `model/system_prompt.md` içeriği |
 | Bilgi | `OfflineSentinel-KB` |
@@ -171,6 +168,10 @@ Open WebUI e-posta ve şifrenizi sorar (sadece `localhost:3000`'e gönderilir) v
 
 Sonunda her ayarın kontrol listesini yazar. Tekrar çalıştırmak güvenlidir (günceller, kopya oluşturmaz).
 Betik çalışmazsa aynı ayarlar elle yapılabilir: `INSTALL.md`, Ek B.
+
+**Bilgi tabanını elle yüklemek (betiğin yaptığının arayüzdeki karşılığı):** **Çalışma Alanı → Bilgi → Oluştur** →
+ad: `OfflineSentinel-KB` → `knowledge-base/cwe/` ve `knowledge-base/malware/` klasörlerindeki 40 dosyayı sürükleyin.
+Sonra betiği `-NoUpload` ile çalıştırırsanız yükleme yapmaz, sadece 40 dosyayı kontrol eder.
 
 ### 4.4 Örnek çalıştırma
 **Yeni Sohbet** → model **OfflineSentinel** → `examples/v01_packet_offbyone.c` içeriğini yapıştırın.
@@ -487,7 +488,7 @@ Tekrar üretmek için: `python -I tests/rag_test.py --llm --static [--cpu]` (dep
 | `Cannot reach Ollama` | Ollama çalışıyor mu? Windows: görev çubuğunda simge; Linux: `ollama serve` / `systemctl status ollama` |
 | `model "offlinesentinel" not found` | `.\model\build_model.ps1` (Windows) veya Bölüm 6.4'teki `build_model.sh` |
 | Open WebUI'de cevapta VERDICT formatı yok / kaynak yok / satırlar kayıyor | `configure_webui.ps1`'i tekrar çalıştırın ve kontrol listesine bakın; tarayıcıyı yenileyin (F5) |
-| `configure_webui.ps1`: bilgi tabanı bulunamadı / dosya eksik | Bilgi tabanını tam olarak `OfflineSentinel-KB` adıyla oluşturun, listelenen dosyaları yükleyip betiği tekrar çalıştırın |
+| `configure_webui.ps1` sonunda eksik dosya listeliyor | Betiği tekrar çalıştırın, sadece eksikleri yükler. Embed hatası sürüyorsa önce Ollama'yı kapatıp açın |
 | Bilgi tabanı yüklerken `Ollama embed error ... forcibly closed` | Bazı Ollama sürümleri (Windows'ta 0.40.13'te görüldü) tek istekte birden fazla parça gelince çöküyor. `start_webui.ps1` parçaları tek tek gönderir; konteyner bu ayardan önce oluşturulduysa `.\setup\start_webui.ps1 -Recreate` (veriler silinmez), sonra başarısız dosyaları tekrar yükleyin |
 | Yeniden başlattıktan sonra `could not connect to ollama` | Başlat menüsünden Ollama uygulamasını açın |
 | `cd ...\Desktop\...` bulunamadı | Masaüstü OneDrive içinde olabilir (`$HOME\OneDrive\Desktop`); projeyi `$HOME\OfflineSentinel`'e klonlayın |

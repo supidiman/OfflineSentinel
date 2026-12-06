@@ -63,15 +63,10 @@ chunk 1000/150, Top K 4, RAG template, side LLM calls off). It ends with `Ready:
 > On a computer without a GPU nothing changes; Ollama uses the CPU automatically.
 > `install.ps1 -Cpu` forces CPU-only (e.g. if the GPU driver crashes, see Troubleshooting).
 
-## 2. Account + knowledge base (in the browser, ~3 minutes)
+## 2. Create the account (in the browser, 1 minute)
 
-1. Open **http://localhost:3000** and sign up. **The first account becomes the admin.** It is stored only
-   on this computer. (Forgot the password: `.\setup\reset_password.ps1`)
-2. Left menu → **Workspace → Knowledge → + / Create** → Name: **`OfflineSentinel-KB`** → Create.
-3. Drag the `.md` files from `knowledge-base\cwe\` (26) **and** `knowledge-base\malware\` (14) onto the page:
-   **40 files**. (Not `README.md` / `00-TEMPLATE.md` from the root of `knowledge-base\`.)
-   Wait until every file is processed. If some files fail, upload those again in small groups or one by one;
-   step 3 lists any file that is missing.
+Open **http://localhost:3000** and sign up. **The first account becomes the admin.** It is stored only
+on this computer. (Forgot the password: `.\setup\reset_password.ps1`)
 
 ## 3. Automatic configuration (one command)
 
@@ -82,13 +77,19 @@ powershell -ExecutionPolicy Bypass -File .\setup\configure_webui.ps1
 It asks for the e-mail and password of the account from step 2 (sent only to `localhost:3000`) and:
 
 - adds the **OfflineSentinel Static Pre-Scan** filter and switches it on,
-- checks that all 40 documents are in `OfflineSentinel-KB`,
+- creates the knowledge base **`OfflineSentinel-KB`** and uploads the 40 documents of `knowledge-base\cwe\` and
+  `knowledge-base\malware\` one by one. Open WebUI splits each one into chunks and embeds them with
+  `qwen3-embedding:0.6b` on this computer (about 1-3 minutes on a CPU). Documents already there are skipped,
+  a failed upload is retried, and missing ones are listed at the end,
 - creates the **OfflineSentinel** model: base `offlinesentinel:latest`, system prompt, knowledge base,
   filter, **Function Calling = Legacy**, **think = Off**, unneeded capabilities off,
 - turns **Rich Text Input for Chat** off for your account (pasted code keeps its blank lines),
 - prints a check list of every setting.
 
 Running it again is safe (it updates, it does not duplicate). Refresh the browser (F5) afterwards.
+
+> To upload the knowledge base by hand instead (Workspace → Knowledge), see Appendix B5; then run the
+> script with `-NoUpload` and it only checks the 40 files.
 
 > **Open WebUI was already installed on this computer?** `install.ps1` reuses an existing container named
 > `open-webui`. To apply the OfflineSentinel RAG settings to it run `.\setup\start_webui.ps1 -Recreate`
@@ -148,7 +149,7 @@ Older or lower-core processors take longer. After the first analysis the model s
 | Docker: *WSL not installed* / *Virtual Machine Platform* | Admin PowerShell: `wsl --install --no-distribution`, restart the computer. |
 | `could not connect to ollama` after a restart | Open the Ollama app from the Start menu. |
 | Knowledge upload: `Ollama embed error ... forcibly closed` | Some Ollama versions crash when several chunks are embedded in one request. `start_webui.ps1` sends one chunk at a time; if the container was created before this setting, run `.\setup\start_webui.ps1 -Recreate` (data is kept) and upload the failed files again. |
-| `configure_webui.ps1`: knowledge base not found / files missing | Create `OfflineSentinel-KB` exactly with this name and upload the listed files, then run it again. |
+| `configure_webui.ps1`: files still missing at the end | Run it again: it uploads only the missing ones. If embedding keeps failing, quit and reopen Ollama first. |
 | `configure_webui.ps1` fails | Do the steps in Appendix B by hand. |
 | `offlinesentinel` is not in the model list | Is Ollama running (`ollama list`)? Run `.\model\build_model.ps1`. |
 | No sources in the answer, odd CWE numbers | Run `configure_webui.ps1` again and look at its check list (Function Calling = legacy, knowledge base). |

@@ -5,7 +5,7 @@
 #
 # Checks Ollama and Docker, downloads the two models (~5.8 GB, the only step that needs internet),
 # builds the "offlinesentinel" model and starts Open WebUI on http://localhost:3000.
-# Then: (2) create your account + knowledge base in the browser, (3) run setup\configure_webui.ps1
+# Then: (2) create your account in the browser, (3) run setup\configure_webui.ps1
 param([switch]$Cpu, [switch]$Recreate)
 $ErrorActionPreference = "Continue"
 $Root = Split-Path -Parent $PSScriptRoot
@@ -73,7 +73,6 @@ Write-Host @"
 
 Kurulum tamam. Simdi:
   2) Tarayicida http://localhost:3000 -> hesap olusturun (ilk hesap yonetici olur)
-     Calisma Alani -> Bilgi -> + -> ad: OfflineSentinel-KB -> knowledge-base\cwe ve
-     knowledge-base\malware klasorlerindeki 40 .md dosyasini yukleyin
   3) powershell -ExecutionPolicy Bypass -File .\setup\configure_webui.ps1
+     (bilgi tabanini olusturur, 40 dokumani yukler, filtreyi ve modeli ayarlar)
 "@ -ForegroundColor Green

@@ -1,13 +1,13 @@
 ﻿# OfflineSentinel: configures Open WebUI automatically (filter + model + settings) through its local API.
 #
-# Run AFTER you have (1) created your Open WebUI account and (2) created the knowledge base
-# "OfflineSentinel-KB" and uploaded the 40 knowledge-base files. Then:
+# Run AFTER you have created your Open WebUI account (http://localhost:3000). Then:
 #
 #   powershell -ExecutionPolicy Bypass -File .\setup\configure_webui.ps1
 #
 # It asks for your Open WebUI e-mail and password (sent only to http://localhost:3000, this computer) and:
 #   1. adds (or updates) the "OfflineSentinel Static Pre-Scan" filter and switches it on
-#   2. checks that the knowledge base exists and has all 40 documents
+#   2. creates the knowledge base "OfflineSentinel-KB" if needed and uploads the 40 documents one by one
+#      (Open WebUI splits and embeds them with qwen3-embedding:0.6b on this computer); files already there are skipped
 #   3. creates (or updates) the "OfflineSentinel" model: base model offlinesentinel:latest, system prompt,
 #      knowledge base, filter, Function Calling = Legacy, think = off, unneeded capabilities off
 #   4. turns off "Rich Text Input for Chat" for your account (pasted code keeps its blank lines)
@@ -20,7 +20,8 @@ param(
     [string]$ModelId = "offlinesentinel",
     [string]$ModelName = "OfflineSentinel",
     [string]$BaseModel = "offlinesentinel:latest",
-    [string]$FunctionId = "offlinesentinel_static_prescan"
+    [string]$FunctionId = "offlinesentinel_static_prescan",
+    [switch]$NoUpload   # do not upload missing knowledge-base files (check only)
 )
 $ErrorActionPreference = "Stop"
 $Root = Split-Path -Parent $PSScriptRoot
@@ -112,47 +113,105 @@ if ($f.type -and $f.type -ne "filter") { Warn "Fonksiyon turu '$($f.type)' gorun
 if (-not $f.is_active) { Api POST "/api/v1/functions/id/$FunctionId/toggle" | Out-Null; Ok "Filtre acildi" } else { Ok "Filtre acik" }
 
 # ---------------------------------------------------------------- 4. knowledge base
-$kbList = Api GET "/api/v1/knowledge/"
-if ($kbList.items) { $kbList = $kbList.items }
-$kb = @($kbList) | Where-Object { $_.name -eq $KnowledgeName } | Select-Object -First 1
-if (-not $kb) {
-    Fail ("Bilgi tabani '$KnowledgeName' bulunamadi. Once Open WebUI'de Calisma Alani -> Bilgi -> Olustur ile " +
-          "'$KnowledgeName' olusturun ve knowledge-base\cwe + knowledge-base\malware klasorlerindeki 40 dosyayi yukleyin.")
-}
-Ok "Bilgi tabani bulundu: $($kb.name)"
-$expected = @(Get-ChildItem (Join-Path $Root "knowledge-base\cwe"), (Join-Path $Root "knowledge-base\malware") -Filter *.md | ForEach-Object { $_.Name })
-$uploaded = @()
 function FileName($f) {
     if ($f.meta -and $f.meta.name) { return $f.meta.name }
     if ($f.filename) { return $f.filename }
     return $f.name
 }
-try {
-    # Newer Open WebUI versions return the file list in pages (30 per page): read every page
+function KbFiles($kbId) {
     $seen = @{}
-    for ($pg = 1; $pg -le 20; $pg++) {
-        $page = Api GET "/api/v1/knowledge/$($kb.id)/files?page=$pg"
-        if ($page.items) { $items = @($page.items) } else { $items = @($page) | Where-Object { $_ } }
-        $new = 0
-        foreach ($f in $items) { $n = FileName $f; if ($n -and -not $seen.ContainsKey($n)) { $seen[$n] = 1; $new++ } }
-        if ($new -eq 0) { break }
-        if ($page.total -and $seen.Count -ge [int]$page.total) { break }
-    }
-    $uploaded = @($seen.Keys)
-} catch { }
-if ($uploaded.Count -eq 0) {
     try {
-        $kbFull = Api GET "/api/v1/knowledge/$($kb.id)"
-        $uploaded = @($kbFull.files | ForEach-Object { FileName $_ })
-    } catch { Warn "Bilgi tabanindaki dosyalar okunamadi: $(ErrText $_)" }
+        # Newer Open WebUI versions return the file list in pages (30 per page): read every page
+        for ($pg = 1; $pg -le 20; $pg++) {
+            $page = Api GET "/api/v1/knowledge/$kbId/files?page=$pg"
+            if ($page.items) { $items = @($page.items) } else { $items = @($page) | Where-Object { $_ } }
+            $new = 0
+            foreach ($f in $items) { $n = FileName $f; if ($n -and -not $seen.ContainsKey($n)) { $seen[$n] = 1; $new++ } }
+            if ($new -eq 0) { break }
+            if ($page.total -and $seen.Count -ge [int]$page.total) { break }
+        }
+    } catch { }
+    if ($seen.Count -eq 0) {
+        try { (Api GET "/api/v1/knowledge/$kbId").files | ForEach-Object { $seen[(FileName $_)] = 1 } } catch { }
+    }
+    return @($seen.Keys)
 }
-if ($uploaded.Count -gt 0) {
+function UploadFile([string]$Path, [string]$KbId) {
+    # multipart/form-data by hand (Windows PowerShell 5.1 has no -Form).
+    # metadata.knowledge_id: newer Open WebUI versions link the file to the knowledge base while processing it
+    $boundary = [Guid]::NewGuid().ToString("N")
+    $name = [IO.Path]::GetFileName($Path)
+    $enc = [Text.Encoding]::UTF8
+    $meta = '{"knowledge_id":"' + $KbId + '"}'
+    $head = $enc.GetBytes("--$boundary`r`nContent-Disposition: form-data; name=`"metadata`"`r`n`r`n$meta`r`n" +
+        "--$boundary`r`nContent-Disposition: form-data; name=`"file`"; filename=`"$name`"`r`nContent-Type: text/markdown`r`n`r`n")
+    $tail = $enc.GetBytes("`r`n--$boundary--`r`n")
+    $data = [IO.File]::ReadAllBytes($Path)
+    $body = New-Object byte[] ($head.Length + $data.Length + $tail.Length)
+    [Buffer]::BlockCopy($head, 0, $body, 0, $head.Length)
+    [Buffer]::BlockCopy($data, 0, $body, $head.Length, $data.Length)
+    [Buffer]::BlockCopy($tail, 0, $body, $head.Length + $data.Length, $tail.Length)
+    # process in the foreground: the call returns after the file has been read and embedded
+    $r = Invoke-WebRequest -UseBasicParsing -Uri "$Url/api/v1/files/?process=true&process_in_background=false" -Method POST `
+        -Headers $script:Headers -ContentType "multipart/form-data; boundary=$boundary" -Body $body -TimeoutSec 600
+    return ([Text.Encoding]::UTF8.GetString($r.RawContentStream.ToArray()) | ConvertFrom-Json)
+}
+
+$kbList = Api GET "/api/v1/knowledge/"
+if ($kbList.items) { $kbList = $kbList.items }
+$kb = @($kbList) | Where-Object { $_.name -eq $KnowledgeName } | Select-Object -First 1
+if ($kb) { Ok "Bilgi tabani bulundu: $($kb.name)" }
+elseif ($NoUpload) { Fail "Bilgi tabani '$KnowledgeName' bulunamadi (Calisma Alani -> Bilgi -> Olustur)." }
+else {
+    try {
+        $kb = Api POST "/api/v1/knowledge/create" @{
+            name = $KnowledgeName
+            description = "OfflineSentinel: 26 CWE vulnerability classes + 14 malicious behaviours (offline RAG)"
+        }
+        Ok "Bilgi tabani olusturuldu: $($kb.name)"
+    } catch { Fail "Bilgi tabani olusturulamadi: $(ErrText $_)" }
+}
+
+$expectedFiles = @(Get-ChildItem (Join-Path $Root "knowledge-base\cwe"), (Join-Path $Root "knowledge-base\malware") -Filter *.md | Sort-Object Name)
+$expected = @($expectedFiles | ForEach-Object { $_.Name })
+$uploaded = KbFiles $kb.id
+$todo = @($expectedFiles | Where-Object { $uploaded -notcontains $_.Name })
+
+if ($todo.Count -gt 0 -and -not $NoUpload) {
+    Write-Host "  Yukleniyor: $($todo.Count) dokuman (her biri parcalara bolunup embed edilir, CPU'da birkac saniye surer)"
+    $i = 0
+    foreach ($f in $todo) {
+        $i++
+        $done = $false
+        for ($try = 1; $try -le 3 -and -not $done; $try++) {
+            try {
+                $file = UploadFile $f.FullName $kb.id
+                $st = $null
+                try { $st = (Api GET "/api/v1/files/$($file.id)/process/status").status } catch { }
+                if ($st -eq "failed") { throw "dosya islenemedi (embedding hatasi)" }
+                # Older versions need this call to link the file; newer ones already linked it (then it only reuses the chunks)
+                Api POST "/api/v1/knowledge/$($kb.id)/file/add" @{ file_id = $file.id } | Out-Null
+                $done = $true
+                Write-Host ("  [{0,2}/{1}] {2}" -f $i, $todo.Count, $f.Name)
+            } catch {
+                $msg = ErrText $_
+                if ($msg -match "[Dd]uplicate") { $done = $true; Write-Host ("  [{0,2}/{1}] {2} (zaten var)" -f $i, $todo.Count, $f.Name); break }
+                Write-Host ("  [{0,2}/{1}] {2}: deneme {3}/3 basarisiz: {4}" -f $i, $todo.Count, $f.Name, $try, $msg) -ForegroundColor Yellow
+                Start-Sleep -Seconds (5 * $try)
+            }
+        }
+    }
+    $uploaded = KbFiles $kb.id
+}
+
+if ($uploaded.Count -gt 0 -or $todo.Count -gt 0) {
     $missing = @($expected | Where-Object { $uploaded -notcontains $_ })
     if ($missing.Count -eq 0) { Ok "Bilgi tabaninda $($expected.Count) dokumanin hepsi var" }
     else {
         Warn "Bilgi tabaninda $($expected.Count) dokumandan $($missing.Count) tanesi eksik:"
         $missing | ForEach-Object { Write-Host "           - $_" -ForegroundColor Yellow }
-        Warn "Eksikleri Open WebUI'de bilgi tabanina yukleyin (tek tek yuklemek en guvenlisi), sonra bu betigi tekrar calistirin."
+        Warn ("Betigi tekrar calistirin (sadece eksikleri yukler). Embed hatasi suruyorsa Ollama'yi yeniden baslatin; " +
+              "INSTALL.md -> Sorun giderme.")
     }
 }
 
