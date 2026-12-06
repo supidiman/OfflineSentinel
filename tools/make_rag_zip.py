@@ -16,7 +16,7 @@ INCLUDE = [
     "knowledge-base",
     "filter/offlinesentinel_filter.py",
     "model/system_prompt.md", "model/Modelfile", "model/build_model.ps1", "model/build_model.sh",
-    "setup/rag_template.txt", "setup/start_webui.ps1", "setup/start_webui.sh", "setup/reset_password.ps1",
+    "setup/rag_template.txt", "setup/install.ps1", "setup/configure_webui.ps1", "setup/start_webui.ps1", "setup/start_webui.sh", "setup/reset_password.ps1",
     "tools/rag_cli.py",
 ]
 EXAMPLES = ROOT / "tests" / "cases"

@@ -1,0 +1,72 @@
+﻿# OfflineSentinel: one-command install on Windows (step 1 of 3).
+#
+#   powershell -ExecutionPolicy Bypass -File .\setup\install.ps1          # GPU if available
+#   powershell -ExecutionPolicy Bypass -File .\setup\install.ps1 -Cpu     # force CPU only
+#
+# Checks Ollama and Docker, downloads the two models (~5.8 GB, the only step that needs internet),
+# builds the "offlinesentinel" model and starts Open WebUI on http://localhost:3000.
+# Then: (2) create your account + knowledge base in the browser, (3) run setup\configure_webui.ps1
+param([switch]$Cpu, [switch]$Recreate)
+$ErrorActionPreference = "Continue"
+$Root = Split-Path -Parent $PSScriptRoot
+
+function Step($m) { Write-Host "`n== $m" -ForegroundColor Cyan }
+function Ok($m)   { Write-Host "  [OK]   $m" -ForegroundColor Green }
+function Fail($m) { Write-Host "  [HATA] $m" -ForegroundColor Red; exit 1 }
+
+Step "1/5 Ollama"
+if (-not (Get-Command ollama -ErrorAction SilentlyContinue)) {
+    Fail "Ollama bulunamadi. https://ollama.com/download adresinden kurun, PowerShell'i kapatip acin, tekrar calistirin."
+}
+$up = $false
+for ($i = 0; $i -lt 2 -and -not $up; $i++) {
+    try { Invoke-RestMethod "http://localhost:11434/api/version" -TimeoutSec 5 | Out-Null; $up = $true }
+    catch {
+        if ($i -eq 0) {
+            Write-Host "  Ollama calismiyor, baslatiliyor..."
+            $app = Join-Path $env:LOCALAPPDATA "Programs\Ollama\ollama app.exe"
+            if (Test-Path $app) { Start-Process $app } else { Start-Process ollama -ArgumentList "serve" -WindowStyle Hidden }
+            Start-Sleep -Seconds 8
+        }
+    }
+}
+if (-not $up) { Fail "Ollama yanit vermiyor. Baslat menusunden Ollama uygulamasini acin ve tekrar deneyin." }
+Ok "Ollama calisiyor"
+
+Step "2/5 Docker"
+if (-not (Get-Command docker -ErrorAction SilentlyContinue)) { Fail "Docker Desktop bulunamadi (INSTALL.md 1. adim)." }
+docker info *> $null
+if ($LASTEXITCODE -ne 0) {
+    Fail ("Docker Desktop calismiyor. Acin ve 'Engine running' yazisini bekleyin. " +
+          "'WSL not installed' hatasi varsa yonetici PowerShell'de: wsl --install --no-distribution, sonra yeniden baslatin.")
+}
+Ok "Docker calisiyor"
+
+Step "3/5 Modeller (ilk seferde ~5.8 GB indirilir)"
+foreach ($m in @("qwen3:8b", "qwen3-embedding:0.6b")) {
+    ollama pull $m
+    if ($LASTEXITCODE -ne 0) { Fail "$m indirilemedi." }
+    Ok $m
+}
+
+Step "4/5 offlinesentinel modeli"
+$bargs = @{}
+if ($Cpu) { $bargs.Cpu = $true }
+& (Join-Path $Root "model\build_model.ps1") @bargs
+if ($LASTEXITCODE -ne 0) { Fail "Model olusturulamadi." }
+Ok "offlinesentinel olusturuldu"
+
+Step "5/5 Open WebUI"
+$wargs = @{}
+if ($Recreate) { $wargs.Recreate = $true }
+& (Join-Path $PSScriptRoot "start_webui.ps1") @wargs
+if ($LASTEXITCODE -ne 0) { Fail "Open WebUI baslatilamadi (docker logs open-webui)." }
+
+Write-Host @"
+
+Kurulum tamam. Simdi:
+  2) Tarayicida http://localhost:3000 -> hesap olusturun (ilk hesap yonetici olur)
+     Calisma Alani -> Bilgi -> + -> ad: OfflineSentinel-KB -> knowledge-base\cwe ve
+     knowledge-base\malware klasorlerindeki 40 .md dosyasini yukleyin
+  3) powershell -ExecutionPolicy Bypass -File .\setup\configure_webui.ps1
+"@ -ForegroundColor Green

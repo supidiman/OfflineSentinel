@@ -13,6 +13,11 @@ PORT="${PORT:-3000}"
 IMAGE="ghcr.io/open-webui/open-webui:main"
 OLLAMA_URL="${OLLAMA_URL:-http://host.docker.internal:11434}"
 
+command -v docker >/dev/null || { echo "Docker not found (see HOW_TO_IMPLEMENT.md)." >&2; exit 1; }
+docker info >/dev/null 2>&1 || { echo "Docker is not running. Start it, then run this again." >&2; exit 1; }
+curl -fsS --max-time 5 http://localhost:11434/api/version >/dev/null 2>&1 || \
+  echo "Warning: Ollama is not answering on port 11434 (sudo systemctl start ollama)." >&2
+
 exists=$(docker ps -a --format '{{.Names}}' | grep -cx "$NAME" || true)
 if [ "$exists" = "1" ] && [ "${1:-}" = "--recreate" ]; then
   echo "Recreating the '$NAME' container (data is kept)..."

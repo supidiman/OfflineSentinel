@@ -31,26 +31,25 @@ no commercial model, no cloud service.
 ## Quick start
 
 Requirements: Windows 10/11, 16 GB RAM, [Ollama](https://ollama.com/download),
-[Docker Desktop](https://www.docker.com/products/docker-desktop) (WSL 2), Python 3 (only for the tests).
-Internet is needed **only** for steps 1 and 3; everything after that runs offline.
+[Docker Desktop](https://www.docker.com/products/docker-desktop) (WSL 2), Python 3 (only for the tests and `tools/`).
+Internet is needed **only** in step 1 (model download); everything after that runs offline.
 Full step-by-step guide: **[INSTALL.md](INSTALL.md)**. Without Open WebUI or on Ubuntu WSL: **[HOW_TO_IMPLEMENT.md](HOW_TO_IMPLEMENT.md)** (`tools/rag_cli.py`).
 
 ```powershell
-# in the project folder
-ollama pull qwen3:8b                                                   # 1. models (~6 GB)
-ollama pull qwen3-embedding:0.6b
-powershell -ExecutionPolicy Bypass -File .\model\build_model.ps1      # 2. creates the "offlinesentinel" model
-powershell -ExecutionPolicy Bypass -File .\setup\start_webui.ps1      # 3. starts Open WebUI → http://localhost:3000
+# in the project folder (Ollama and Docker Desktop open)
+powershell -ExecutionPolicy Bypass -File .\setup\install.ps1          # 1. models + offlinesentinel + Open WebUI
 ```
 
-Then in Open WebUI (http://localhost:3000, the first account is the admin):
+2. In **http://localhost:3000** sign up (the first account is the admin) → **Workspace → Knowledge → +**
+   `OfflineSentinel-KB` → upload the 40 files of `knowledge-base/cwe/` and `knowledge-base/malware/`.
 
-1. **Workspace → Knowledge → +** `OfflineSentinel-KB` → upload all files of `knowledge-base/cwe/` and `knowledge-base/malware/` (40 files).
-2. **Admin Panel → Functions → +** → paste `filter/offlinesentinel_filter.py` → Save → switch it **on**.
-3. **Workspace → Models → +**: base model `offlinesentinel:latest`, system prompt = content of `model/system_prompt.md`,
-   knowledge `OfflineSentinel-KB`, filter **OfflineSentinel Static Pre-Scan**,
-   Advanced Params → **Function Calling: Legacy**, **think: Off**.
-4. Your name → **Settings → Interface** → **Rich Text Input for Chat: off** (otherwise pasted code loses blank lines).
+```powershell
+powershell -ExecutionPolicy Bypass -File .\setup\configure_webui.ps1  # 3. filter + model + settings, automatic
+```
+
+Step 3 adds and enables the static pre-scan filter, creates the **OfflineSentinel** model (system prompt,
+knowledge base, filter, Function Calling = Legacy, think = Off) and turns Rich Text Input off, through
+Open WebUI's local API. (Manual alternative: INSTALL.md, Appendix B.)
 
 **Use:** New Chat → model **OfflineSentinel** → paste the code → answer in ~5 s (GPU) or ~35 s (CPU):
 
@@ -180,26 +179,25 @@ CPU üzerinde çalışır: internet, ticari model veya bulut servisi kullanılma
 ## Hızlı kurulum
 
 Gereksinimler: Windows 10/11, 16 GB RAM, [Ollama](https://ollama.com/download),
-[Docker Desktop](https://www.docker.com/products/docker-desktop) (WSL 2), Python 3 (sadece testler için).
-İnternet **sadece** 1. ve 3. adımlarda gerekir; sonrası tamamen internetsiz çalışır.
+[Docker Desktop](https://www.docker.com/products/docker-desktop) (WSL 2), Python 3 (sadece testler ve `tools/` için).
+İnternet **sadece** 1. adımda (model indirme) gerekir; sonrası tamamen internetsiz çalışır.
 Ayrıntılı adım adım kurulum: **[INSTALL.md](INSTALL.md)**. Open WebUI olmadan veya Ubuntu WSL'de: **[HOW_TO_IMPLEMENT.md](HOW_TO_IMPLEMENT.md)** (`tools/rag_cli.py`).
 
 ```powershell
-# proje klasöründe
-ollama pull qwen3:8b                                                   # 1. modeller (~6 GB)
-ollama pull qwen3-embedding:0.6b
-powershell -ExecutionPolicy Bypass -File .\model\build_model.ps1      # 2. "offlinesentinel" modelini oluşturur
-powershell -ExecutionPolicy Bypass -File .\setup\start_webui.ps1      # 3. Open WebUI'yi başlatır → http://localhost:3000
+# proje klasöründe (Ollama ve Docker Desktop açık)
+powershell -ExecutionPolicy Bypass -File .\setup\install.ps1          # 1. modeller + offlinesentinel + Open WebUI
 ```
 
-Sonra Open WebUI'de (http://localhost:3000, ilk açılan hesap yönetici olur):
+2. **http://localhost:3000** adresinde hesap aç (ilk hesap yönetici olur) → **Çalışma Alanı → Bilgi → Oluştur**
+   `OfflineSentinel-KB` → `knowledge-base/cwe/` ve `knowledge-base/malware/` klasörlerindeki 40 dosyayı yükle.
 
-1. **Çalışma Alanı → Bilgi → Oluştur** `OfflineSentinel-KB` → `knowledge-base/cwe/` ve `knowledge-base/malware/` klasörlerindeki tüm dosyaları yükle (40 dosya).
-2. **Yönetici Paneli → Fonksiyonlar → +** → `filter/offlinesentinel_filter.py` içeriğini yapıştır → Kaydet → anahtarı **aç**.
-3. **Çalışma Alanı → Modeller → Oluştur**: temel model `offlinesentinel:latest`, sistem promptu = `model/system_prompt.md` içeriği,
-   bilgi `OfflineSentinel-KB`, filtre **OfflineSentinel Static Pre-Scan**,
-   Gelişmiş Parametreler → **Fonksiyon Çağırma: Eski Sürüm (Legacy)**, **think: Kapalı**.
-4. Adın → **Ayarlar → Arayüz** → **Sohbet için Zengin Metin Girişi: kapalı** (açıkken yapıştırılan kodun boş satırları silinir).
+```powershell
+powershell -ExecutionPolicy Bypass -File .\setup\configure_webui.ps1  # 3. filtre + model + ayarlar, otomatik
+```
+
+3. adım, Open WebUI'nin yerel API'si üzerinden statik ön tarama filtresini ekleyip açar, **OfflineSentinel**
+modelini oluşturur (sistem promptu, bilgi tabanı, filtre, Fonksiyon Çağırma = Legacy, think = Kapalı) ve
+Zengin Metin Girişi'ni kapatır. (Elle yapmak için: INSTALL.md, Ek B.)
 
 **Kullanım:** Yeni Sohbet → model **OfflineSentinel** → kodu yapıştır → cevap ~5 sn (GPU) veya ~35 sn (CPU) içinde gelir:
 

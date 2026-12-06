@@ -33,6 +33,8 @@ rag/
 │   ├── build_model.ps1 / .sh    ← "offlinesentinel" modelini oluşturur (Windows / Linux)
 ├── setup/
 │   ├── rag_template.txt         ← bilgi tabanı içeriğini modele aktaran şablon
+│   ├── install.ps1              ← Yol A tek komut kurulum (kontrol + modeller + Open WebUI)
+│   ├── configure_webui.ps1      ← filtre + model + ayarlar, Open WebUI yerel API'si ile
 │   ├── start_webui.ps1 / .sh    ← Open WebUI'yi internetsiz ayarlarla başlatır (Windows / Linux)
 │   └── reset_password.ps1
 ├── tools/
@@ -122,50 +124,55 @@ Bu iki model Ollama'da `ollama list` ile görünmelidir.
 Ayrıntılı ekran ekran anlatım depodaki `INSTALL.md` dosyasındadır; burada özet ve örnek çalıştırmalar var.
 Komutlar `rag` klasöründe, PowerShell'de çalıştırılır.
 
-### 4.1 Modeli oluştur
+### 4.1 Tek komutla kurulum
+Ollama ve Docker Desktop açıkken:
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\model\build_model.ps1
+powershell -ExecutionPolicy Bypass -File .\setup\install.ps1
 ```
-`Modelfile`'ı `system_prompt.md`'den üretir ve Ollama'da **offlinesentinel** modelini oluşturur
-(`qwen3:8b`, `temperature 0`, `seed 42`, `num_ctx 8192`). Sonunda `success` yazar.
+Betik sırasıyla şunları yapar (her adımı ayrıca elle de çalıştırabilirsiniz):
 
-### 4.2 Open WebUI'yi başlat
-```powershell
-powershell -ExecutionPolicy Bypass -File .\setup\start_webui.ps1
-```
-Open WebUI'yi şu ayarlarla başlatır: internetsiz (`OFFLINE_MODE`), embedding Ollama'da
-(`RAG_EMBEDDING_ENGINE=ollama`, `qwen3-embedding:0.6b`), parça boyutu 1000, en yakın 4 parça, kendi RAG şablonumuz.
-`Ready: http://localhost:3000` yazınca tarayıcıda açın; ilk oluşturulan hesap yönetici olur.
+| Adım | Elle karşılığı | Ne yapar |
+|---|---|---|
+| Ollama / Docker kontrolü | — | Kapalıysa ne yapılacağını söyleyip durur |
+| Modelleri indir | `ollama pull qwen3:8b`, `ollama pull qwen3-embedding:0.6b` | ~5.8 GB, internet gereken tek adım |
+| Modeli oluştur | `.\model\build_model.ps1` | `Modelfile`'ı `system_prompt.md`'den üretir, **offlinesentinel** modelini oluşturur (`qwen3:8b`, `temperature 0`, `seed 42`, `num_ctx 8192`) |
+| Open WebUI'yi başlat | `.\setup\start_webui.ps1` | İnternetsiz (`OFFLINE_MODE`), embedding Ollama'da (`RAG_EMBEDDING_ENGINE=ollama`, `qwen3-embedding:0.6b`), parça 1000/150, en yakın 4 parça, kendi RAG şablonumuz |
 
-> Open WebUI zaten çalışıyorsa ve bu ayarları uygulamak istiyorsanız: `start_webui.ps1 -Recreate`
-> (hesaplar ve bilgi tabanı silinmez).
+Sonunda `Ready: http://localhost:3000` yazar. GPU sürücüsü sorun çıkarırsa `install.ps1 -Cpu` ile sadece CPU kullanılır.
 
-### 4.3 Bilgi tabanını embed et
+> Bilgisayarda Open WebUI zaten kuruluysa: `.\setup\start_webui.ps1 -Recreate` bu ayarları mevcut kuruluma
+> uygular (hesaplar ve bilgi tabanları silinmez).
+
+### 4.2 Hesap aç ve bilgi tabanını embed et (tarayıcıda)
+**http://localhost:3000** → hesap oluşturun (ilk hesap yönetici olur, sadece bu bilgisayarda saklanır).
 **Çalışma Alanı → Bilgi → Oluştur** → ad: `OfflineSentinel-KB` → `knowledge-base/cwe/` (26) ve
 `knowledge-base/malware/` (14) klasörlerindeki **40 dosyayı** sürükleyin. Open WebUI her dosyayı parçalara böler
 ve Ollama'daki `qwen3-embedding:0.6b` ile embed eder; dosyaların işlenmesi birkaç saniye sürer.
 
-### 4.4 Statik ön tarama filtresini ekle
-**Yönetici Paneli → Fonksiyonlar → +** → `filter/offlinesentinel_filter.py`'nin tamamını yapıştırın →
-**Kaydet** → anahtarı **açın**.
-
-### 4.5 Modeli RAG'a bağla
-**Çalışma Alanı → Modeller → Oluştur**:
+### 4.3 Filtreyi ve modeli otomatik bağla
+```powershell
+powershell -ExecutionPolicy Bypass -File .\setup\configure_webui.ps1
+```
+Open WebUI e-posta ve şifrenizi sorar (sadece `localhost:3000`'e gönderilir) ve Open WebUI'nin yerel API'si
+üzerinden şunları ayarlar:
 
 | Ayar | Değer |
 |---|---|
-| Temel Model | `offlinesentinel:latest` |
+| Fonksiyonlar | **OfflineSentinel Static Pre-Scan** filtresi eklenir ve açılır |
+| Bilgi tabanı kontrolü | `OfflineSentinel-KB` içinde 40 dokümanın hepsi var mı; eksikse listeler |
+| Model | **OfflineSentinel**, temel model `offlinesentinel:latest` |
 | Sistem Promptu | `model/system_prompt.md` içeriği |
 | Bilgi | `OfflineSentinel-KB` |
 | Filtreler | ✅ OfflineSentinel Static Pre-Scan |
-| Gelişmiş → Fonksiyon Çağırma | **Eski Sürüm (Legacy)**: bilgi tabanı her soruda otomatik eklenir |
+| Gelişmiş → Fonksiyon Çağırma | **Legacy**: bilgi tabanı her soruda otomatik eklenir |
 | Gelişmiş → think (Ollama) | **Kapalı** |
-| Yetenekler | Terminal, Bellek, Kod Yorumlayıcı, Web Arama **kapalı** |
+| Yetenekler | Terminal, Bellek, Kod Yorumlayıcı, Web Arama, Görsel **kapalı** |
+| Ayarlar → Arayüz | **Sohbet için Zengin Metin Girişi: kapalı** (açıkken yapıştırılan kodun boş satırları silinir) |
 
-Son olarak: adınız → **Ayarlar → Arayüz → Sohbet için Zengin Metin Girişi: kapalı**. Açıkken yapıştırılan kodun
-boş satırları silinir ve satır numaraları kayar.
+Sonunda her ayarın kontrol listesini yazar. Tekrar çalıştırmak güvenlidir (günceller, kopya oluşturmaz).
+Betik çalışmazsa aynı ayarlar elle yapılabilir: `INSTALL.md`, Ek B.
 
-### 4.6 Örnek çalıştırma
+### 4.4 Örnek çalıştırma
 **Yeni Sohbet** → model **OfflineSentinel** → `examples/v01_packet_offbyone.c` içeriğini yapıştırın.
 
 Cevabın üstünde ön tarama durumu görünür:
@@ -446,7 +453,8 @@ sudo systemctl edit ollama      # açılan dosyaya ekleyin:
 sudo systemctl restart ollama
 bash setup/start_webui.sh       # -> http://localhost:3000
 ```
-Ardından Bölüm 4.3 – 4.6 aynen uygulanır.
+Ardından Bölüm 4.2 – 4.4 aynen uygulanır (`configure_webui.ps1` Windows PowerShell'den çalıştırılır;
+`localhost:3000` Windows'tan da açılır).
 
 ---
 
@@ -477,11 +485,13 @@ Tekrar üretmek için: `python -I tests/rag_test.py --llm --static [--cpu]` (dep
 | Belirti | Çözüm |
 |---|---|
 | `Cannot reach Ollama` | Ollama çalışıyor mu? Windows: görev çubuğunda simge; Linux: `ollama serve` / `systemctl status ollama` |
-| `model "offlinesentinel" not found` | Bölüm 4.1 / 6.4'teki `build_model` komutunu çalıştırın |
-| Open WebUI'de cevapta VERDICT formatı yok | Model ayarında Sistem Promptu dolu mu, temel model `offlinesentinel:latest` mi? |
-| Cevabın altında bilgi tabanı kaynağı yok | Fonksiyon Çağırma = **Eski Sürüm**, Bilgi = `OfflineSentinel-KB` |
-| Satır numaraları kayıyor | Zengin Metin Girişi kapalı mı? Kodu Not Defteri'nden Ctrl+A ile kopyalayın |
-| Docker: "Virtual Machine Platform is not enabled" | Yönetici PowerShell: `wsl --install`, yeniden başlatın |
+| `model "offlinesentinel" not found` | `.\model\build_model.ps1` (Windows) veya Bölüm 6.4'teki `build_model.sh` |
+| Open WebUI'de cevapta VERDICT formatı yok / kaynak yok / satırlar kayıyor | `configure_webui.ps1`'i tekrar çalıştırın ve kontrol listesine bakın; tarayıcıyı yenileyin (F5) |
+| `configure_webui.ps1`: bilgi tabanı bulunamadı / dosya eksik | Bilgi tabanını tam olarak `OfflineSentinel-KB` adıyla oluşturun, listelenen dosyaları yükleyip betiği tekrar çalıştırın |
+| Bilgi tabanı yüklerken `Ollama embed error ... forcibly closed` | Embedding GPU'da çöktü. GPU sürücüsünü güncelleyin ya da Ollama'yı CPU'da çalıştırın: görev çubuğundan Ollama'dan çıkın, açık kalacak bir PowerShell'de `$env:CUDA_VISIBLE_DEVICES="-1"; ollama serve`, başarısız dosyaları tek tek tekrar yükleyin |
+| Yeniden başlattıktan sonra `could not connect to ollama` | Başlat menüsünden Ollama uygulamasını açın |
+| `cd ...\Desktop\...` bulunamadı | Masaüstü OneDrive içinde olabilir (`$HOME\OneDrive\Desktop`); projeyi `$HOME\OfflineSentinel`'e klonlayın |
+| Docker: "Virtual Machine Platform is not enabled" / "WSL not installed" | Yönetici PowerShell: `wsl --install --no-distribution`, yeniden başlatın |
 | Çok yavaş | `--cpu` olmadan (GPU) deneyin; CPU'da ilk analiz model yüklenirken ~1 dk sürer |
 | `Ollama error 500 ... llama-server binary not found` | Ollama kurulumu yarım kalmış: kurulum betiğini tekrar çalıştırın, `Install complete` görünene kadar bekleyin |
 | WSL: `could not connect to ollama server` | `systemctl status ollama`; servis yoksa kurulum yarım kalmıştır (yukarıdaki satır) |

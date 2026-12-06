@@ -6,6 +6,19 @@
 param([int]$Port = 3000, [string]$Image = "ghcr.io/open-webui/open-webui:main", [switch]$Recreate)
 
 $name = "open-webui"
+
+# Fail fast with a clear message instead of a long docker error
+if (-not (Get-Command docker -ErrorAction SilentlyContinue)) {
+    Write-Host "Docker not found. Install Docker Desktop (see INSTALL.md) and open it." -ForegroundColor Red; exit 1
+}
+docker info *> $null
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "Docker Desktop is not running. Open it, wait for 'Engine running', then run this again." -ForegroundColor Red
+    Write-Host "If it says 'WSL not installed': run  wsl --install --no-distribution  as administrator and restart." -ForegroundColor Yellow
+    exit 1
+}
+try { Invoke-RestMethod "http://localhost:11434/api/version" -TimeoutSec 5 | Out-Null }
+catch { Write-Host "Warning: Ollama is not answering on port 11434. Open the Ollama app (after a restart it may not start by itself)." -ForegroundColor Yellow }
 $var = [bool](docker ps -a --format "{{.Names}}" | Select-String -Quiet "^$name$")
 if ($var -and $Recreate) {
     Write-Host "Recreating the '$name' container (data is kept)..."
