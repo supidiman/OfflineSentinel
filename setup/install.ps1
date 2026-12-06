@@ -44,8 +44,15 @@ Ok "Docker calisiyor"
 
 Step "3/5 Modeller (ilk seferde ~5.8 GB indirilir)"
 foreach ($m in @("qwen3:8b", "qwen3-embedding:0.6b")) {
-    ollama pull $m
-    if ($LASTEXITCODE -ne 0) { Fail "$m indirilemedi." }
+    ollama show $m *> $null
+    if ($LASTEXITCODE -eq 0) { Ok "$m zaten var (indirilmedi)"; continue }
+    $done = $false
+    for ($try = 1; $try -le 3 -and -not $done; $try++) {
+        ollama pull $m
+        if ($LASTEXITCODE -eq 0) { $done = $true }
+        else { Write-Host "  Indirme kesildi, tekrar deneniyor ($try/3)..." -ForegroundColor Yellow; Start-Sleep -Seconds 5 }
+    }
+    if (-not $done) { Fail "$m indirilemedi. Internet baglantisini kontrol edip tekrar calistirin (kaldigi yerden devam eder)." }
     Ok $m
 }
 
