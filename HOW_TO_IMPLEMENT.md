@@ -135,7 +135,6 @@ Betik sırasıyla şunları yapar (her adımı ayrıca elle de çalıştırabili
 |---|---|---|
 | Ollama / Docker kontrolü | — | Kapalıysa ne yapılacağını söyleyip durur |
 | Modelleri indir | `ollama pull qwen3:8b`, `ollama pull qwen3-embedding:0.6b` | ~5.8 GB, internet gereken tek adım |
-| Embedding'i işlemciye sabitle | `ollama create qwen3-embedding:0.6b` + `PARAMETER num_gpu 0` | 0.6B model işlemcide de hızlı (parça başına ~0.1 sn); ekran kartı belleği `qwen3:8b`'ye kalır ve bazı ekran kartı / sürücü birleşimlerinde görülen embed çökmeleri önlenir. Model adı aynı kaldığı için başka ayar gerekmez (`-EmbedOnGpu` bu adımı atlar) |
 | Modeli oluştur | `.\model\build_model.ps1` | `Modelfile`'ı `system_prompt.md`'den üretir, **offlinesentinel** modelini oluşturur (`qwen3:8b`, `temperature 0`, `seed 42`, `num_ctx 8192`) |
 | Open WebUI'yi başlat | `.\setup\start_webui.ps1` | İnternetsiz (`OFFLINE_MODE`), embedding Ollama'da (`RAG_EMBEDDING_ENGINE=ollama`, `qwen3-embedding:0.6b`), parça 1000/150, en yakın 4 parça, kendi RAG şablonumuz |
 

@@ -56,9 +56,7 @@ In the project folder:
 powershell -ExecutionPolicy Bypass -File .\setup\install.ps1
 ```
 
-It checks Ollama and Docker, downloads `qwen3:8b` and `qwen3-embedding:0.6b` (~5.8 GB), pins the embedding model
-to the CPU (`num_gpu 0`: about 0.1 s per chunk, leaves the GPU memory to `qwen3:8b`, and avoids embedding crashes
-seen with some GPU / driver combinations; `-EmbedOnGpu` skips this), builds the
+It checks Ollama and Docker, downloads `qwen3:8b` and `qwen3-embedding:0.6b` (~5.8 GB), builds the
 `offlinesentinel` model and starts Open WebUI with all RAG settings (offline mode, embedding model,
 chunk 1000/150, Top K 4, RAG template, side LLM calls off). It ends with `Ready: http://localhost:3000`.
 
