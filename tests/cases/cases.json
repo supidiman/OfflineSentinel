@@ -414,5 +414,40 @@
   "docs": [
    "Process Injection"
   ]
+ },
+ {
+  "file": "v15_open_redirect.py",
+  "lang": "python",
+  "verdicts": [
+   "VULNERABLE"
+  ],
+  "cwes": [
+   "CWE-601"
+  ],
+  "lines": [
+   15
+  ]
+ },
+ {
+  "file": "c07_redirect_allowlist.py",
+  "lang": "python",
+  "verdicts": [
+   "CLEAN"
+  ],
+  "cwes": [],
+  "lines": []
+ },
+ {
+  "file": "m09_cron_persistence.sh",
+  "lang": "shell",
+  "verdicts": [
+   "MALICIOUS"
+  ],
+  "cwes": [
+   "CWE-506"
+  ],
+  "lines": [
+   9
+  ]
  }
 ]
