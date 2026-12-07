@@ -1,7 +1,14 @@
-# Shell scripts must keep LF line endings, even when the repository is cloned on Windows
-# (CRLF breaks bash in Linux / Ubuntu WSL: $'\r': command not found).
+# Same line endings on every machine (git on Windows would otherwise convert text files to CRLF when
+# cloning). The knowledge base, prompts and test cases are then byte-identical to what was embedded and
+# tested, and the line numbers / chunk boundaries do not depend on how the repository was downloaded.
+* text=auto eol=lf
+# Shell scripts must keep LF (CRLF breaks bash in Linux / Ubuntu WSL: $'\r': command not found)
 *.sh text eol=lf
 # Model definition read by Ollama on Linux too
 Modelfile text eol=lf
-# Binary package
+# Windows PowerShell scripts: Windows line endings
+*.ps1 text eol=crlf
+# Binary files
 *.zip binary
+*.png binary
+*.jpg binary
