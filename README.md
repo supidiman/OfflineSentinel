@@ -123,7 +123,7 @@ python -I tests\rag_test.py --llm --static --cpu    # same on the CPU (as on the
 | Static filter alone, 14 built-in + 28 hard cases | verdict 38/42 (the remaining 4 are logic/intent cases for the LLM) |
 | Full pipeline (filter + 40-document RAG + LLM), 42 cases, GPU (RTX 5050), first run | **VERDICT 40/42, CWE 40/42**, retrieval top-4 31/32, 4.9 s/analysis |
 | After fixing the analyzed errors (safe-pattern rule, C format-string flow, test expectations), GPU | **VERDICT 41/42, CWE 42/42, line 22/22**, retrieval top-4 32/32, 4.9 s/analysis |
-| Same pipeline on the **CPU only** (`--cpu`, num_gpu 0), as on the evaluation machine | **VERDICT 41/42, CWE 42/42, line 22/22**, 36.4 s/analysis (CPU: _fill in_) |
+| Same pipeline on the **CPU only** (`--cpu`, num_gpu 0), as on the evaluation machine | **VERDICT 41/42, CWE 42/42, line 22/22**, 36.4 s/analysis (Intel Core Ultra 9 185H, 22 threads) |
 
 **Known limitation:** `builtin-12` (a correctly parameterized `LIKE ?` query with the wildcards inside the bound
 value) is still reported as VULNERABLE by the 8B model, although the knowledge base and the pre-scan both say it is
@@ -136,6 +136,16 @@ Node/Java injection, JWT without verification), `c*` tricky clean code (validate
 backup tool, hashed login, safe download), `m*` malicious (header backdoor, install-hook stealer, dropper,
 logic bomb, pickle exploit builder, obfuscated JS, Defender-off + download, shellcode loader).
 Malicious samples use reserved addresses (`*.invalid`, documentation IP ranges) and harmless commands.
+
+### Installation tests
+
+| Machine | What was tested | Result |
+|---|---|---|
+| Furkan: Intel Core Ultra 9 185H, RTX 5050, 16 GB, Windows 11 | Fresh install from a clean clone of this repository: `install.ps1` → sign up → `configure_webui.ps1` | 40/40 documents uploaded and embedded automatically; analyses correct |
+| Same machine, **offline** (airplane mode, after a restart) | Analyses (`v01` → VULNERABLE, `m01` → MALICIOUS with `MAL-backdoor.md` among the sources) and embedding all 40 documents into a new knowledge base | Everything worked without internet; no connection attempts in the Open WebUI log |
+| Nehir: AMD Ryzen 7 7840HS, RTX 4060, 16 GB, Windows | Fresh install with the same three steps | Analyses correct (`v01` → VULNERABLE, CWE-787 line 10) |
+| Ubuntu 26.04 on WSL 2, CPU only | Route C: `rag_cli.py index / search / analyze` | Same verdicts and identical retrieval scores as on Windows |
+| Zeynep: AMD Ryzen AI 9 HX 370, RTX 5070, Windows | Fresh install | Analyses work. Ollama's runner crashed on the first embedding request after the model loaded, so some uploads failed; `configure_webui.ps1` now warms the model up before each upload and retries (see INSTALL.md → Troubleshooting) |
 
 ## Security of the system itself
 - Analyzed code is never executed (no sandbox needed, nothing to escape from).
@@ -271,7 +281,7 @@ python -I tests\rag_test.py --llm --static --cpu    # aynısı sadece CPU'da (de
 | Sadece statik filtre, 14 hazır + 28 zor vaka | karar 38/42 (kalan 4 vaka LLM'in karar vermesi gereken mantık/niyet vakaları) |
 | Tam sistem (filtre + 40 dokümanlı RAG + LLM), 42 vaka, GPU (RTX 5050), ilk çalıştırma | **VERDICT 40/42, CWE 40/42**, arama ilk 4: 31/32, analiz başına 4.9 sn |
 | İncelenen hatalar düzeltildikten sonra (güvenli kalıp kuralı, C format string akışı, test beklentileri), GPU | **VERDICT 41/42, CWE 42/42, satır 22/22**, arama ilk 4: 32/32, analiz başına 4.9 sn |
-| Aynı sistem **sadece CPU'da** (`--cpu`, num_gpu 0), değerlendirme makinesindeki gibi | **VERDICT 41/42, CWE 42/42, satır 22/22**, analiz başına 36.4 sn |
+| Aynı sistem **sadece CPU'da** (`--cpu`, num_gpu 0), değerlendirme makinesindeki gibi | **VERDICT 41/42, CWE 42/42, satır 22/22**, analiz başına 36.4 sn (Intel Core Ultra 9 185H, 22 iş parçacığı) |
 
 **Bilinen sınırlama:** `builtin-12` (joker karakterleri bağlanan değerin içinde olan, doğru parametrelenmiş bir
 `LIKE ?` sorgusu), bilgi tabanı ve ön tarama güvenli olduğunu söylemesine rağmen 8B model tarafından hâlâ
@@ -285,6 +295,16 @@ kodlar (doğrulanmış girdi, sınırlı kopyalama, şifreli yedekleme aracı, h
 `m*` zararlı kodlar (header arka kapısı, kurulum kancasında bilgi çalan kod, dropper, mantık bombası, pickle
 exploit üreticisi, gizlenmiş JS, Defender kapatma + indirme, shellcode yükleyici). Zararlı örnekler ayrılmış
 adresler (`*.invalid`, dokümantasyon IP aralıkları) ve zararsız komutlar kullanır.
+
+### Kurulum testleri
+
+| Bilgisayar | Ne test edildi | Sonuç |
+|---|---|---|
+| Furkan: Intel Core Ultra 9 185H, RTX 5050, 16 GB, Windows 11 | Bu deponun temiz bir klonundan sıfırdan kurulum: `install.ps1` → hesap aç → `configure_webui.ps1` | 40/40 doküman otomatik yüklenip embed edildi; analizler doğru |
+| Aynı bilgisayar, **internetsiz** (uçak modu, yeniden başlatıldıktan sonra) | Analizler (`v01` → VULNERABLE, `m01` → MALICIOUS, kaynaklarda `MAL-backdoor.md`) ve 40 dokümanın yeni bir bilgi tabanına embed edilmesi | Hepsi internetsiz çalıştı; Open WebUI logunda bağlantı denemesi yok |
+| Nehir: AMD Ryzen 7 7840HS, RTX 4060, 16 GB, Windows | Aynı üç adımla sıfırdan kurulum | Analizler doğru (`v01` → VULNERABLE, CWE-787 satır 10) |
+| WSL 2 üzerinde Ubuntu 26.04, sadece CPU | Yol C: `rag_cli.py index / search / analyze` | Windows'la aynı kararlar, arama skorları birebir aynı |
+| Zeynep: AMD Ryzen AI 9 HX 370, RTX 5070, Windows | Sıfırdan kurulum | Analizler çalışıyor. Ollama'nın çalıştırıcısı model yüklendikten sonraki ilk embed isteğinde çöktüğü için bazı yüklemeler başarısız oldu; `configure_webui.ps1` artık her yüklemeden önce modeli ısıtıp tekrar deniyor (INSTALL.md → Sorun giderme) |
 
 ## Sistemin kendi güvenliği
 - Analiz edilen kod hiçbir zaman çalıştırılmaz (sandbox gerekmez, kaçılacak bir ortam yoktur).

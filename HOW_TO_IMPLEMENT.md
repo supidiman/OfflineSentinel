@@ -480,6 +480,11 @@ Ubuntu WSL (CPU, 7.5 GB bellek): örnek vakalar Windows'la aynı kararı verdi, 
 
 Tekrar üretmek için: `python -I tests/rag_test.py --llm --static [--cpu]` (depoda).
 
+**İnternetsiz test (7 Aralık 2026):** Yol A kurulu bilgisayar uçak modunda yeniden başlatıldı. Analizler
+(`v01` → VULNERABLE, `m01` → MALICIOUS, kaynaklarda `MAL-backdoor.md`) ve 40 dokümanın yeni bir bilgi tabanına
+`configure_webui.ps1` ile embed edilmesi internetsiz çalıştı. Kurulumun sıfırdan denendiği bilgisayarların listesi
+README'de ("Kurulum testleri").
+
 ---
 
 ## 9. Sorun giderme
