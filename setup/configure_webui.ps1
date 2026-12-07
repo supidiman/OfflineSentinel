@@ -197,6 +197,10 @@ if ($todo.Count -gt 0 -and -not $NoUpload) {
                 Write-Host ("  [{0,2}/{1}] {2}" -f $i, $todo.Count, $f.Name)
             } catch {
                 $msg = ErrText $_
+                # The upload may have linked the file already (newer Open WebUI) even if a later call failed
+                if ((KbFiles $kb.id) -contains $f.Name) {
+                    $done = $true; Write-Host ("  [{0,2}/{1}] {2}" -f $i, $todo.Count, $f.Name); break
+                }
                 if ($msg -match "[Dd]uplicate") { $done = $true; Write-Host ("  [{0,2}/{1}] {2} (zaten var)" -f $i, $todo.Count, $f.Name); break }
                 Write-Host ("  [{0,2}/{1}] {2}: deneme {3}/4 basarisiz: {4}" -f $i, $todo.Count, $f.Name, $try, $msg) -ForegroundColor Yellow
                 # A crashed Ollama runner stays registered and fails every later request instantly:
