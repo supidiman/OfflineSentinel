@@ -159,6 +159,24 @@ function UploadFile([string]$Path, [string]$KbId) {
     return ([Text.Encoding]::UTF8.GetString($r.RawContentStream.ToArray()) | ConvertFrom-Json)
 }
 
+function OllamaPost([string]$Path, [string]$Json) {
+    Invoke-WebRequest -UseBasicParsing -Uri "$OllamaUrl$Path" -Method POST -ContentType "application/json" `
+        -Body ([Text.Encoding]::UTF8.GetBytes($Json)) -TimeoutSec 120 | Out-Null
+}
+function WarmEmbed {
+    # On some machines the first request right after the embedding model is loaded crashes the Ollama runner,
+    # and a crashed runner then fails every later request. So: load the model with a tiny request first,
+    # and if that crashes, unload it (like "ollama stop") and load it again. Real documents go only to a warm model.
+    for ($k = 1; $k -le 6; $k++) {
+        try { OllamaPost "/api/embed" ('{"model":"' + $EmbedModel + '","input":"warm up","keep_alive":"10m"}'); return $true }
+        catch {
+            try { OllamaPost "/api/generate" ('{"model":"' + $EmbedModel + '","keep_alive":0}') } catch { }
+            Start-Sleep -Seconds 2
+        }
+    }
+    return $false
+}
+
 $kbList = Api GET "/api/v1/knowledge/"
 if ($kbList.items) { $kbList = $kbList.items }
 $kb = @($kbList) | Where-Object { $_.name -eq $KnowledgeName } | Select-Object -First 1
@@ -180,6 +198,7 @@ $uploaded = KbFiles $kb.id
 $todo = @($expectedFiles | Where-Object { $uploaded -notcontains $_.Name })
 
 if ($todo.Count -gt 0 -and -not $NoUpload) {
+    if (-not (WarmEmbed)) { Warn "Embedding modeli ($EmbedModel) Ollama'da yuklenemedi; yukleme yine de denenecek." }
     Write-Host "  Yukleniyor: $($todo.Count) dokuman (her biri parcalara bolunup embed edilir, CPU'da birkac saniye surer)"
     $i = 0
     foreach ($f in $todo) {
@@ -187,6 +206,7 @@ if ($todo.Count -gt 0 -and -not $NoUpload) {
         $done = $false
         for ($try = 1; $try -le 4 -and -not $done; $try++) {
             try {
+                WarmEmbed | Out-Null
                 $file = UploadFile $f.FullName $kb.id
                 $st = $null
                 try { $st = (Api GET "/api/v1/files/$($file.id)/process/status").status } catch { }
@@ -204,12 +224,9 @@ if ($todo.Count -gt 0 -and -not $NoUpload) {
                 if ($msg -match "[Dd]uplicate") { $done = $true; Write-Host ("  [{0,2}/{1}] {2} (zaten var)" -f $i, $todo.Count, $f.Name); break }
                 Write-Host ("  [{0,2}/{1}] {2}: deneme {3}/4 basarisiz: {4}" -f $i, $todo.Count, $f.Name, $try, $msg) -ForegroundColor Yellow
                 # A crashed Ollama runner stays registered and fails every later request instantly:
-                # unload the embedding model (same as "ollama stop") so the next try starts a fresh runner
-                try {
-                    $unload = [Text.Encoding]::UTF8.GetBytes('{"model":"' + $EmbedModel + '","keep_alive":0}')
-                    Invoke-WebRequest -UseBasicParsing -Uri "$OllamaUrl/api/generate" -Method POST -ContentType "application/json" -Body $unload -TimeoutSec 30 | Out-Null
-                } catch { }
-                Start-Sleep -Seconds (3 * $try)
+                # unload the embedding model (same as "ollama stop"); WarmEmbed reloads it before the next try
+                try { OllamaPost "/api/generate" ('{"model":"' + $EmbedModel + '","keep_alive":0}') } catch { }
+                Start-Sleep -Seconds 2
             }
         }
     }
