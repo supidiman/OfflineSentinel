@@ -4,9 +4,10 @@
 #   powershell -ExecutionPolicy Bypass -File .\setup\install.ps1 -Cpu     # force CPU only
 #
 # Checks Ollama and Docker, downloads the two models (~5.8 GB, the only step that needs internet),
-# builds the "offlinesentinel" model and starts Open WebUI on http://localhost:3000.
+# pins the embedding model to the CPU (see below), builds the "offlinesentinel" model and starts
+# Open WebUI on http://localhost:3000.
 # Then: (2) create your account in the browser, (3) run setup\configure_webui.ps1
-param([switch]$Cpu, [switch]$Recreate)
+param([switch]$Cpu, [switch]$Recreate, [switch]$EmbedOnGpu)
 $ErrorActionPreference = "Continue"
 $Root = Split-Path -Parent $PSScriptRoot
 
@@ -54,6 +55,18 @@ foreach ($m in @("qwen3:8b", "qwen3-embedding:0.6b")) {
     }
     if (-not $done) { Fail "$m indirilemedi. Internet baglantisini kontrol edip tekrar calistirin (kaldigi yerden devam eder)." }
     Ok $m
+}
+
+# The embedding model (0.6B) runs on the CPU: fast enough (about 0.1 s per chunk), leaves the whole GPU memory
+# to qwen3:8b, and avoids embedding crashes seen with some GPU / driver combinations. Same model name, so
+# Open WebUI and the other scripts need no change. -EmbedOnGpu skips this step.
+if (-not $EmbedOnGpu) {
+    $mf = Join-Path $env:TEMP "offlinesentinel-embed.Modelfile"
+    [IO.File]::WriteAllText($mf, "FROM qwen3-embedding:0.6b`nPARAMETER num_gpu 0`n", (New-Object Text.UTF8Encoding $false))
+    ollama create qwen3-embedding:0.6b -f $mf | Out-Null
+    if ($LASTEXITCODE -eq 0) { Ok "qwen3-embedding:0.6b islemcide calisacak sekilde ayarlandi (num_gpu 0)" }
+    else { Write-Host "  [!]    Embedding modeli islemciye sabitlenemedi; ekran kartinda calisacak." -ForegroundColor Yellow }
+    Remove-Item $mf -ErrorAction SilentlyContinue
 }
 
 Step "4/5 offlinesentinel modeli"
