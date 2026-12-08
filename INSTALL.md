@@ -77,7 +77,7 @@ powershell -ExecutionPolicy Bypass -File .\setup\configure_webui.ps1
 It asks for the e-mail and password of the account from step 2 (sent only to `localhost:3000`) and:
 
 - adds the **OfflineSentinel Static Pre-Scan** filter and switches it on,
-- creates the knowledge base **`OfflineSentinel-KB`** and uploads the 40 documents of `knowledge-base\cwe\` and
+- creates the knowledge base **`OfflineSentinel-KB`** and uploads the 41 documents of `knowledge-base\cwe\` and
   `knowledge-base\malware\` one by one. Open WebUI splits each one into chunks and embeds them with
   `qwen3-embedding:0.6b` on this computer (about 1-3 minutes on a CPU). Documents already there are skipped,
   a failed upload is retried, and missing ones are listed at the end,
@@ -89,7 +89,7 @@ It asks for the e-mail and password of the account from step 2 (sent only to `lo
 Running it again is safe (it updates, it does not duplicate). Refresh the browser (F5) afterwards.
 
 > To upload the knowledge base by hand instead (Workspace → Knowledge), see Appendix B5; then run the
-> script with `-NoUpload` and it only checks the 40 files.
+> script with `-NoUpload` and it only checks the 41 files.
 
 > **Open WebUI was already installed on this computer?** `install.ps1` reuses an existing container named
 > `open-webui`. To apply the OfflineSentinel RAG settings to it run `.\setup\start_webui.ps1 -Recreate`
@@ -234,8 +234,8 @@ Enter a name, e-mail and password. The account is stored only on this computer a
 
 1. Left menu → **Workspace** → **Knowledge** → **+ / Create**.
 2. Name: `OfflineSentinel-KB` → Create.
-3. Drag and drop **all `.md` files** from `knowledge-base\cwe\` (26 files) **and** `knowledge-base\malware\`
-   (14 files) onto the page that opens: 40 files in total.
+3. Drag and drop **all `.md` files** from `knowledge-base\cwe\` (27 files) **and** `knowledge-base\malware\`
+   (14 files) onto the page that opens: 41 files in total.
    (Do **not** upload `README.md` and `00-TEMPLATE.md` from the root of `knowledge-base\`.)
 4. Wait until every file is processed (a few seconds each).
 
@@ -301,7 +301,7 @@ OfflineSentinel/
 │   ├── rag_template.txt      ← template that passes knowledge base content to the model
 │   └── reset_password.ps1
 └── tests/
-    ├── rag_test.py           ← automatic evaluation (14 built-in + 28 cases), directly against Ollama
-    ├── cases/                ← 28 harder test cases + cases.json (expected verdict, CWE, lines)
+    ├── rag_test.py           ← automatic evaluation (14 built-in + 31 cases), directly against Ollama
+    ├── cases/                ← 31 harder test cases + cases.json (expected verdict, CWE, lines)
     └── results_*.txt         ← earlier test results
 ```

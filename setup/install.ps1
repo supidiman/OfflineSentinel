@@ -74,5 +74,5 @@ Write-Host @"
 Kurulum tamam. Simdi:
   2) Tarayicida http://localhost:3000 -> hesap olusturun (ilk hesap yonetici olur)
   3) powershell -ExecutionPolicy Bypass -File .\setup\configure_webui.ps1
-     (bilgi tabanini olusturur, 40 dokumani yukler, filtreyi ve modeli ayarlar)
+     (bilgi tabanini olusturur, 41 dokumani yukler, filtreyi ve modeli ayarlar)
 "@ -ForegroundColor Green

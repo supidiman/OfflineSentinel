@@ -6,7 +6,7 @@
 4) with --llm, asks qwen3:8b (with model/system_prompt.md) for an analysis and scores
    VERDICT, CWE and line-number accuracy.
 
-Test sets: the 14 built-in snippets below (Nehir) + tests/cases/cases.json (28 harder cases: zero-day-like
+Test sets: the 14 built-in snippets below (Nehir) + tests/cases/cases.json (31 harder cases: zero-day-like
 memory bugs, indirect data flow, logic bugs, tricky clean code, malicious samples).
 
 Modes

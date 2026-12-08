@@ -21,7 +21,7 @@ rag/
 ├── HOW_TO_IMPLEMENT.md          ← bu doküman
 ├── LICENSE                      ← MIT
 ├── knowledge-base/
-│   ├── cwe/                     ← 26 doküman: karar rehberi + 25 açık sınıfı (CWE)
+│   ├── cwe/                     ← 27 doküman: karar rehberi + 26 açık sınıfı (CWE)
 │   ├── malware/                 ← 14 doküman: karar rehberi + 13 zararlı davranış
 │   ├── tag_headings.py          ← başlıklara doküman etiketini ekler (yeni doküman eklerken)
 │   └── 00-TEMPLATE.md, README.md
@@ -170,8 +170,8 @@ Sonunda her ayarın kontrol listesini yazar. Tekrar çalıştırmak güvenlidir 
 Betik çalışmazsa aynı ayarlar elle yapılabilir: `INSTALL.md`, Ek B.
 
 **Bilgi tabanını elle yüklemek (betiğin yaptığının arayüzdeki karşılığı):** **Çalışma Alanı → Bilgi → Oluştur** →
-ad: `OfflineSentinel-KB` → `knowledge-base/cwe/` ve `knowledge-base/malware/` klasörlerindeki 40 dosyayı sürükleyin.
-Sonra betiği `-NoUpload` ile çalıştırırsanız yükleme yapmaz, sadece 40 dosyayı kontrol eder.
+ad: `OfflineSentinel-KB` → `knowledge-base/cwe/` ve `knowledge-base/malware/` klasörlerindeki 41 dosyayı sürükleyin.
+Sonra betiği `-NoUpload` ile çalıştırırsanız yükleme yapmaz, sadece 41 dosyayı kontrol eder.
 
 ### 4.4 Örnek çalıştırma
 **Yeni Sohbet** → model **OfflineSentinel** → `examples/v01_packet_offbyone.c` içeriğini yapıştırın.
@@ -476,6 +476,12 @@ yanıltıcı temiz kodlar, zararlı örnekler), tam sistem (filtre + 40 doküman
 | NVIDIA RTX 5050 | 41/42 | 42/42 | 22/22 | 32/32 | 4.9 sn |
 | Sadece CPU (`num_gpu 0`) | 41/42 | 42/42 | 22/22 | 32/32 | 36.4 sn |
 
+8 Aralık 2026: Nehir'in CWE-601 dokümanı (41 doküman) ve Zeynep'in 3 yeni vakası eklendikten sonra 45 vaka:
+
+| Ortam | VERDICT | CWE | Satır | Arama (ilk 4) | Süre / analiz |
+|---|---|---|---|---|---|
+| NVIDIA RTX 5050 | 43/45 | 44/45 | 24/24 | 34/34 | 4.8 sn |
+
 Ubuntu WSL (CPU, 7.5 GB bellek): örnek vakalar Windows'la aynı kararı verdi, arama skorları birebir aynı (Bölüm 6.5).
 
 Tekrar üretmek için: `python -I tests/rag_test.py --llm --static [--cpu]` (depoda).
@@ -507,6 +513,9 @@ README'de ("Kurulum testleri").
 ## 10. Bilinen sınırlamalar
 - 8B model, joker karakterleri bağlanan değerin içinde olan doğru parametrelenmiş bir `LIKE ?` sorgusunu hâlâ
   VULNERABLE olarak raporluyor. SQL'de daha hoşgörülü olmak gerçek enjeksiyonları kaçırma riski taşıdığı için
-  bunu bilinçli olarak bıraktık.
+  bunu bilinçli olarak bıraktık. Aynı şekilde `c07` (izin listesi ve yerel yol kontrolüyle korunan yönlendirme)
+  açık yönlendirme olarak raporlanıyor.
+- Model ara sıra var olmayan bir CWE numarası yazabiliyor (son çalıştırmada `m01` için `CWE-793`); karar ve satır
+  doğru kalıyor.
 - Sistem kaynak kod analiz eder; derlenmiş programları (exe, ELF) analiz etmez.
 - Analiz edilen kod hiçbir aşamada çalıştırılmaz.

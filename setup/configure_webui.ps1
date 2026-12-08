@@ -6,7 +6,7 @@
 #
 # It asks for your Open WebUI e-mail and password (sent only to http://localhost:3000, this computer) and:
 #   1. adds (or updates) the "OfflineSentinel Static Pre-Scan" filter and switches it on
-#   2. creates the knowledge base "OfflineSentinel-KB" if needed and uploads the 40 documents one by one
+#   2. creates the knowledge base "OfflineSentinel-KB" if needed and uploads the 41 documents one by one
 #      (Open WebUI splits and embeds them with qwen3-embedding:0.6b on this computer); files already there are skipped
 #   3. creates (or updates) the "OfflineSentinel" model: base model offlinesentinel:latest, system prompt,
 #      knowledge base, filter, Function Calling = Legacy, think = off, unneeded capabilities off
@@ -186,7 +186,7 @@ else {
     try {
         $kb = Api POST "/api/v1/knowledge/create" @{
             name = $KnowledgeName
-            description = "OfflineSentinel: 26 CWE vulnerability classes + 14 malicious behaviours (offline RAG)"
+            description = "OfflineSentinel: 26 CWE vulnerability classes + decision guides + 13 malicious behaviours (offline RAG)"
         }
         Ok "Bilgi tabani olusturuldu: $($kb.name)"
     } catch { Fail "Bilgi tabani olusturulamadi: $(ErrText $_)" }

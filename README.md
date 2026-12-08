@@ -23,7 +23,7 @@ no commercial model, no cloud service.
 
 ## Deliverables
 
-- **[rag.zip](rag.zip)**: the RAG package: knowledge base (40 documents), static pre-scan filter, Ollama model
+- **[rag.zip](rag.zip)**: the RAG package: knowledge base (41 documents), static pre-scan filter, Ollama model
   definition, Open WebUI setup scripts (Windows + Linux/WSL), command-line RAG tool, examples and the tutorial.
 - **[HOW_TO_IMPLEMENT.md](HOW_TO_IMPLEMENT.md)**: tutorial (Turkish): how the RAG is embedded with Ollama, how it is
   connected to the model, with example runs, for Windows + Open WebUI, Ollama only, and Ubuntu WSL.
@@ -46,7 +46,7 @@ powershell -ExecutionPolicy Bypass -File .\setup\install.ps1          # 1. model
 powershell -ExecutionPolicy Bypass -File .\setup\configure_webui.ps1  # 3. knowledge base + filter + model, automatic
 ```
 
-Step 3 creates the knowledge base `OfflineSentinel-KB` and uploads the 40 documents (embedded on this computer
+Step 3 creates the knowledge base `OfflineSentinel-KB` and uploads the 41 documents (embedded on this computer
 by Open WebUI with `qwen3-embedding:0.6b`), adds and enables the static pre-scan filter, creates the **OfflineSentinel** model (system prompt,
 knowledge base, filter, Function Calling = Legacy, think = Off) and turns Rich Text Input off, through
 Open WebUI's local API. (Manual alternative: INSTALL.md, Appendix B.)
@@ -80,7 +80,7 @@ knowledge-base documents used. Use a new chat for every analysis.
  └───────────────────────────────────────────────┬────────────────────────────────────────┘
                                                  ▼
  ┌──────────────── 2. RAG (Open WebUI Knowledge, qwen3-embedding:0.6b) ────────────────┐
- │ 26 CWE documents + 14 malware behavior documents, label-tagged chunks, top-4         │
+ │ 27 CWE documents + 14 malware behavior documents, label-tagged chunks, top-4         │
  └───────────────────────────────────────────────┬─────────────────────────────────────┘
                                                  ▼
  ┌──────────────────────── 3. qwen3:8b (Ollama, "offlinesentinel") ───────────────────┐
@@ -103,7 +103,7 @@ Each layer covers the blind spots of the others.
 | `setup/`, `model/` | Open WebUI start script, RAG template, Modelfile, system prompt | Furkan, Nehir |
 | `knowledge-base/cwe/` | 26 vulnerability documents + decision guide | Nehir |
 | `knowledge-base/malware/` | 14 malicious behavior documents + decision guide | Zeynep |
-| `tests/` | `rag_test.py` evaluation, 14 built-in + 28 hard cases | Zeynep, Nehir |
+| `tests/` | `rag_test.py` evaluation, 14 built-in + 31 hard cases | Zeynep, Nehir |
 | `INSTALL.md` | Step-by-step installation for the evaluator | all |
 | `tools/` | `rag_cli.py` (embed / search / analyze with Ollama, no Open WebUI), `make_rag_zip.py` (builds rag.zip) | Furkan |
 | `HOW_TO_IMPLEMENT.md`, `rag.zip` | Tutorial and delivery package | all |
@@ -124,11 +124,14 @@ python -I tests\rag_test.py --llm --static --cpu    # same on the CPU (as on the
 | Full pipeline (filter + 40-document RAG + LLM), 42 cases, GPU (RTX 5050), first run | **VERDICT 40/42, CWE 40/42**, retrieval top-4 31/32, 4.9 s/analysis |
 | After fixing the analyzed errors (safe-pattern rule, C format-string flow, test expectations), GPU | **VERDICT 41/42, CWE 42/42, line 22/22**, retrieval top-4 32/32, 4.9 s/analysis |
 | Same pipeline on the **CPU only** (`--cpu`, num_gpu 0), as on the evaluation machine | **VERDICT 41/42, CWE 42/42, line 22/22**, 36.4 s/analysis (Intel Core Ultra 9 185H, 22 threads) |
+| After adding Nehir's CWE-601 (open redirect) document and Zeynep's 3 new cases (`v15`, `c07`, `m09`): 41-document RAG, 45 cases, GPU | **VERDICT 43/45, CWE 44/45, line 24/24**, retrieval top-4 34/34 (top-1 33/34), 4.8 s/analysis |
 
 **Known limitation:** `builtin-12` (a correctly parameterized `LIKE ?` query with the wildcards inside the bound
 value) is still reported as VULNERABLE by the 8B model, although the knowledge base and the pre-scan both say it is
 safe. We did not tune further: making the model more lenient on SQL would risk missing real injections, and a
-false alarm is the safer error for a security tool.
+false alarm is the safer error for a security tool. The same applies to `c07` (a redirect whose target is checked
+by an allowlist and a local-path check): the model calls it an open redirect. In the last run the model also wrote a
+non-existent CWE number (`CWE-793`) for the `m01` backdoor, although its verdict and line were correct.
 
 Test categories in `tests/cases/`: `v*` vulnerable (off-by-one, integer overflow, signed length, use-after-free,
 format string through a logger, over-read, SSTI, SSRF, IDOR, command injection through wrappers, indirect LFI,
@@ -181,7 +184,7 @@ CPU üzerinde çalışır: internet, ticari model veya bulut servisi kullanılma
 
 ## Teslim dosyaları
 
-- **[rag.zip](rag.zip)**: RAG paketi: bilgi tabanı (40 doküman), statik ön tarama filtresi, Ollama model tanımı,
+- **[rag.zip](rag.zip)**: RAG paketi: bilgi tabanı (41 doküman), statik ön tarama filtresi, Ollama model tanımı,
   Open WebUI kurulum betikleri (Windows + Linux/WSL), komut satırı RAG aracı, örnekler ve tutorial.
 - **[HOW_TO_IMPLEMENT.md](HOW_TO_IMPLEMENT.md)**: tutorial: RAG'ın Ollama ile nasıl embed edildiği ve modele nasıl
   bağlandığı, örnek çalıştırmalarla; Windows + Open WebUI, sadece Ollama ve Ubuntu WSL için.
@@ -204,7 +207,7 @@ powershell -ExecutionPolicy Bypass -File .\setup\install.ps1          # 1. model
 powershell -ExecutionPolicy Bypass -File .\setup\configure_webui.ps1  # 3. bilgi tabanı + filtre + model, otomatik
 ```
 
-3. adım, Open WebUI'nin yerel API'si üzerinden `OfflineSentinel-KB` bilgi tabanını oluşturup 40 dokümanı yükler
+3. adım, Open WebUI'nin yerel API'si üzerinden `OfflineSentinel-KB` bilgi tabanını oluşturup 41 dokümanı yükler
 (Open WebUI bunları bu bilgisayarda `qwen3-embedding:0.6b` ile embed eder), statik ön tarama filtresini ekleyip açar, **OfflineSentinel**
 modelini oluşturur (sistem promptu, bilgi tabanı, filtre, Fonksiyon Çağırma = Legacy, think = Kapalı) ve
 Zengin Metin Girişi'ni kapatır. (Elle yapmak için: INSTALL.md, Ek B.)
@@ -238,7 +241,7 @@ bilgi tabanı dokümanları görünür. Her analiz için yeni sohbet aç.
  └───────────────────────────────────────────────┬──────────────────────────────────────────┘
                                                  ▼
  ┌──────────────── 2. RAG (Open WebUI Bilgi, qwen3-embedding:0.6b) ────────────────────┐
- │ 26 CWE dokümanı + 14 zararlı davranış dokümanı, etiketli parçalar, ilk 4 sonuç       │
+ │ 27 CWE dokümanı + 14 zararlı davranış dokümanı, etiketli parçalar, ilk 4 sonuç       │
  └───────────────────────────────────────────────┬─────────────────────────────────────┘
                                                  ▼
  ┌──────────────────────── 3. qwen3:8b (Ollama, "offlinesentinel") ───────────────────┐
@@ -261,7 +264,7 @@ hataları, yetkilendirme, niyet). Her katman diğerlerinin kör noktalarını ka
 | `setup/`, `model/` | Open WebUI başlatma betiği, RAG şablonu, Modelfile, sistem prompt | Furkan, Nehir |
 | `knowledge-base/cwe/` | 26 açık dokümanı + karar rehberi | Nehir |
 | `knowledge-base/malware/` | 14 zararlı davranış dokümanı + karar rehberi | Zeynep |
-| `tests/` | `rag_test.py` değerlendirmesi, 14 hazır + 28 zor vaka | Zeynep, Nehir |
+| `tests/` | `rag_test.py` değerlendirmesi, 14 hazır + 31 zor vaka | Zeynep, Nehir |
 | `INSTALL.md` | Değerlendirici için adım adım kurulum | hepsi |
 | `tools/` | `rag_cli.py` (Ollama ile embed / arama / analiz, Open WebUI'siz), `make_rag_zip.py` (rag.zip'i üretir) | Furkan |
 | `HOW_TO_IMPLEMENT.md`, `rag.zip` | Tutorial ve teslim paketi | hepsi |
@@ -282,11 +285,14 @@ python -I tests\rag_test.py --llm --static --cpu    # aynısı sadece CPU'da (de
 | Tam sistem (filtre + 40 dokümanlı RAG + LLM), 42 vaka, GPU (RTX 5050), ilk çalıştırma | **VERDICT 40/42, CWE 40/42**, arama ilk 4: 31/32, analiz başına 4.9 sn |
 | İncelenen hatalar düzeltildikten sonra (güvenli kalıp kuralı, C format string akışı, test beklentileri), GPU | **VERDICT 41/42, CWE 42/42, satır 22/22**, arama ilk 4: 32/32, analiz başına 4.9 sn |
 | Aynı sistem **sadece CPU'da** (`--cpu`, num_gpu 0), değerlendirme makinesindeki gibi | **VERDICT 41/42, CWE 42/42, satır 22/22**, analiz başına 36.4 sn (Intel Core Ultra 9 185H, 22 iş parçacığı) |
+| Nehir'in CWE-601 (açık yönlendirme) dokümanı ve Zeynep'in 3 yeni vakası (`v15`, `c07`, `m09`) eklendikten sonra: 41 dokümanlı RAG, 45 vaka, GPU | **VERDICT 43/45, CWE 44/45, satır 24/24**, arama ilk 4: 34/34 (ilk 1: 33/34), analiz başına 4.8 sn |
 
 **Bilinen sınırlama:** `builtin-12` (joker karakterleri bağlanan değerin içinde olan, doğru parametrelenmiş bir
 `LIKE ?` sorgusu), bilgi tabanı ve ön tarama güvenli olduğunu söylemesine rağmen 8B model tarafından hâlâ
 VULNERABLE olarak raporlanıyor. Daha fazla ayar yapmadık: modeli SQL konusunda daha hoşgörülü yapmak gerçek
-enjeksiyonları kaçırma riski doğurur; bir güvenlik aracı için yanlış alarm daha güvenli olan hatadır.
+enjeksiyonları kaçırma riski doğurur; bir güvenlik aracı için yanlış alarm daha güvenli olan hatadır. Aynısı `c07` için de geçerli (hedefi izin listesi
+ve yerel yol kontrolüyle doğrulanan bir yönlendirme): model bunu açık yönlendirme olarak raporluyor. Son
+çalıştırmada model `m01` arka kapısı için kararı ve satırı doğru verdi ama var olmayan bir CWE numarası (`CWE-793`) yazdı.
 
 `tests/cases/` içindeki test kategorileri: `v*` açıklı kodlar (off-by-one, integer overflow, işaretli uzunluk,
 use-after-free, log fonksiyonu üzerinden format string, sınır dışı okuma, SSTI, SSRF, IDOR, sarmalayıcı fonksiyon

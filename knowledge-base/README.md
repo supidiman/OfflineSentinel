@@ -8,10 +8,10 @@ knowledge-base/
 ├── 00-TEMPLATE.md               ← copy this when writing a new CWE document (do NOT upload to RAG)
 ├── README.md                    ← this file (do NOT upload to RAG)
 ├── tag_headings.py              ← adds the document label to ## headings (run before uploading)
-├── cwe/                         ← 26 files: decision guide + 25 weakness classes
+├── cwe/                         ← 27 files: decision guide + 26 weakness classes
 │   ├── 00-CWE-DECISION-GUIDE.md     function → CWE table + analysis order
 │   ├── Injection:   CWE-078 command, CWE-089 SQL, CWE-079 XSS, CWE-094 code, CWE-1336 template,
-│   │                CWE-918 SSRF, CWE-611 XXE
+│   │                CWE-918 SSRF, CWE-611 XXE, CWE-601 open redirect
 │   ├── Memory:      CWE-787 OOB write, CWE-125 OOB read, CWE-190 integer overflow, CWE-416 use after free,
 │   │                CWE-476 NULL dereference, CWE-134 format string
 │   ├── Files:       CWE-022 path traversal, CWE-434 file upload, CWE-367 TOCTOU
@@ -30,7 +30,7 @@ Step-by-step: **`INSTALL.md`** in the project root (step 6).
 
 In short:
 1. Workspace → Knowledge → **+** → name: `OfflineSentinel-KB`.
-2. Drag and drop **all 40 `.md` files** from `cwe/` and `malware/` (not this README or the template).
+2. Drag and drop **all 41 `.md` files** from `cwe/` and `malware/` (not this README or the template).
 3. Document settings come from `setup/start_webui.ps1` (embedding `qwen3-embedding:0.6b`, chunks 1000/150,
    Top K 4, custom RAG template, query prefix). Changes in the Admin Panel do not persist.
 4. If the embedding model changes, delete the files from the knowledge base and upload them again.
