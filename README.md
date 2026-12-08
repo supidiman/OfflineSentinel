@@ -27,6 +27,8 @@ no commercial model, no cloud service.
   definition, Open WebUI setup scripts (Windows + Linux/WSL), command-line RAG tool, examples and the tutorial.
 - **[HOW_TO_IMPLEMENT.md](HOW_TO_IMPLEMENT.md)**: tutorial (Turkish): how the RAG is embedded with Ollama, how it is
   connected to the model, with example runs, for Windows + Open WebUI, Ollama only, and Ubuntu WSL.
+- **[Project report](report/)**: architecture, components, evaluation and team contributions
+  ([PDF](report/OfflineSentinel_Report.pdf), [Word](report/OfflineSentinel_Report.docx)).
 
 ## Quick start
 
@@ -188,6 +190,8 @@ Her bulgu bir CWE numarası, satır numarası, güven seviyesi ve düzeltme öne
   Open WebUI kurulum betikleri (Windows + Linux/WSL), komut satırı RAG aracı, örnekler ve tutorial.
 - **[HOW_TO_IMPLEMENT.md](HOW_TO_IMPLEMENT.md)**: tutorial: RAG'ın Ollama ile nasıl embed edildiği ve modele nasıl
   bağlandığı, örnek çalıştırmalarla; Windows + Open WebUI, sadece Ollama ve Ubuntu WSL için.
+- **[Proje raporu](report/)** (İngilizce): mimari, bileşenler, değerlendirme ve görev dağılımı
+  ([PDF](report/OfflineSentinel_Report.pdf), [Word](report/OfflineSentinel_Report.docx)).
 
 ## Hızlı kurulum
 
