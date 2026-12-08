@@ -26,9 +26,11 @@ knowledge-base/
 ```
 
 ## Uploading to Open WebUI
-Step-by-step: **`INSTALL.md`** in the project root (step 6).
+Automatic: `setup/configure_webui.ps1` creates `OfflineSentinel-KB` and uploads every `.md` file of `cwe/` and
+`malware/` (see **`INSTALL.md`**, step 3). Files already uploaded are skipped, so after adding a document just run
+it again.
 
-In short:
+By hand (INSTALL.md, Appendix B5):
 1. Workspace → Knowledge → **+** → name: `OfflineSentinel-KB`.
 2. Drag and drop **all 41 `.md` files** from `cwe/` and `malware/` (not this README or the template).
 3. Document settings come from `setup/start_webui.ps1` (embedding `qwen3-embedding:0.6b`, chunks 1000/150,
@@ -47,7 +49,8 @@ In short:
    Every `## Symptoms` heading becomes `## CWE-79 · Symptoms` (or `## Ransomware · Indicators`).
    **Mandatory:** Open WebUI splits documents into chunks at `##` headings; without the tag the CWE number
    does not appear in the chunk and the model invents one (CWE accuracy 10/14 untagged, 14/14 tagged).
-3. Delete the changed file from the knowledge base in Open WebUI and upload it again.
+3. New file: run `setup/configure_webui.ps1` again (it uploads only what is missing). Changed file: delete it from
+   the knowledge base in Open WebUI first, then run the script again.
 4. Run `python -I tests/rag_test.py --llm --static` and check that the results did not get worse.
 
 ## Writing rules

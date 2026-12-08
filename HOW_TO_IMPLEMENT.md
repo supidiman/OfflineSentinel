@@ -34,7 +34,7 @@ rag/
 ├── setup/
 │   ├── rag_template.txt         ← bilgi tabanı içeriğini modele aktaran şablon
 │   ├── install.ps1              ← Yol A tek komut kurulum (kontrol + modeller + Open WebUI)
-│   ├── configure_webui.ps1      ← filtre + model + ayarlar, Open WebUI yerel API'si ile
+│   ├── configure_webui.ps1      ← bilgi tabanı + filtre + model + ayarlar, Open WebUI yerel API'si ile
 │   ├── start_webui.ps1 / .sh    ← Open WebUI'yi internetsiz ayarlarla başlatır (Windows / Linux)
 │   └── reset_password.ps1
 ├── tools/
@@ -103,8 +103,8 @@ eklenir; model her maddeyi kodla doğrulamak zorundadır.
 
 | | En az | Önerilen |
 |---|---|---|
-| RAM | 12 GB | 16 GB+ |
-| Disk | 10 GB boş | 15 GB |
+| RAM | 12 GB (Ubuntu WSL'de 7.5 GB ile de çalıştı) | 16 GB+ |
+| Disk | 20 GB boş (modeller ~6 GB + Open WebUI imajı ~4 GB) | 30 GB |
 | CPU | 4 çekirdek | 8 çekirdek |
 | GPU | gerekmez | NVIDIA (hız için) |
 
@@ -463,7 +463,10 @@ Ardından Bölüm 4.2 – 4.4 aynen uygulanır (`configure_webui.ps1` Windows Po
 1. `knowledge-base/00-TEMPLATE.md`'yi kopyalayın → `knowledge-base/cwe/CWE-<no>-<ad>.md`
    (zararlı davranış için herhangi bir `malware/MAL-*.md` dosyasını örnek alın).
 2. Başlıkları etiketleyin: `python knowledge-base/tag_headings.py cwe malware`
-3. Yol A: dosyayı Open WebUI'deki bilgi tabanına yükleyin. Yol B/C: `python tools/rag_cli.py index` ile yeniden embed edin.
+3. Yol A: `setup\configure_webui.ps1`'i tekrar çalıştırın; sadece yeni dosyayı yükler (değişen bir dosyayı önce Open
+   WebUI'deki bilgi tabanından silin). Yol B/C: `python tools/rag_cli.py index` ile yeniden embed edin.
+4. `python -I tests/rag_test.py --llm --static` ile sonuçların kötüleşmediğini kontrol edin. Örnek: Nehir'in eklediği
+   `CWE-601` dokümanından sonra 45 vakada sonuç 43/45 oldu ve yeni `v15` vakası doğru bulundu (Bölüm 8).
 
 ---
 

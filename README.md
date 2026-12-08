@@ -8,7 +8,7 @@ Team: **Furkan Tayyip Arfat** (Scripting Languages) · **Nehir Çelikel** (Secur
 
 OfflineSentinel reads source code **without running it** and decides whether it is **CLEAN**, **VULNERABLE**
 (a legitimate program with an exploitable mistake) or **MALICIOUS** (written to cause harm). Every finding has
-a CWE number, a line number, a confidence level and a fix. Everything runs locally on the CPU: no internet,
+a CWE number, a line number, a confidence level and a fix. Everything runs locally (a GPU is optional, the CPU is enough): no internet,
 no commercial model, no cloud service.
 
 ## Project information
@@ -30,7 +30,7 @@ no commercial model, no cloud service.
 
 ## Quick start
 
-Requirements: Windows 10/11, 16 GB RAM, [Ollama](https://ollama.com/download),
+Requirements: Windows 10/11, 12 GB RAM (16 GB recommended), [Ollama](https://ollama.com/download),
 [Docker Desktop](https://www.docker.com/products/docker-desktop) (WSL 2), Python 3 (only for the tests and `tools/`).
 Internet is needed **only** in step 1 (model download); everything after that runs offline.
 Full step-by-step guide: **[INSTALL.md](INSTALL.md)**. Without Open WebUI or on Ubuntu WSL: **[HOW_TO_IMPLEMENT.md](HOW_TO_IMPLEMENT.md)** (`tools/rag_cli.py`).
@@ -100,9 +100,9 @@ Each layer covers the blind spots of the others.
 | Folder | Content | Owner |
 |---|---|---|
 | `filter/` | Static pre-scan as an Open WebUI Filter (standard library only) | Furkan |
-| `setup/`, `model/` | Open WebUI start script, RAG template, Modelfile, system prompt | Furkan, Nehir |
+| `setup/`, `model/` | Install and Open WebUI configuration scripts, RAG template, Modelfile, system prompt | Furkan, Nehir |
 | `knowledge-base/cwe/` | 26 vulnerability documents + decision guide | Nehir |
-| `knowledge-base/malware/` | 14 malicious behavior documents + decision guide | Zeynep |
+| `knowledge-base/malware/` | 13 malicious behavior documents + decision guide | Zeynep |
 | `tests/` | `rag_test.py` evaluation, 14 built-in + 31 hard cases | Zeynep, Nehir |
 | `INSTALL.md` | Step-by-step installation for the evaluator | all |
 | `tools/` | `rag_cli.py` (embed / search / analyze with Ollama, no Open WebUI), `make_rag_zip.py` (builds rag.zip) | Furkan |
@@ -170,7 +170,7 @@ Ekip: **Furkan Tayyip Arfat** (Betik Dilleri) · **Nehir Çelikel** (Güvenli Ko
 OfflineSentinel kaynak kodu **çalıştırmadan** okur ve kodun **CLEAN** (temiz), **VULNERABLE** (meşru bir program
 ama istismar edilebilir bir hata içeriyor) veya **MALICIOUS** (zarar vermek için yazılmış) olduğuna karar verir.
 Her bulgu bir CWE numarası, satır numarası, güven seviyesi ve düzeltme önerisi içerir. Her şey yerel olarak
-CPU üzerinde çalışır: internet, ticari model veya bulut servisi kullanılmaz.
+çalışır (ekran kartı isteğe bağlı, işlemci yeterli): internet, ticari model veya bulut servisi kullanılmaz.
 
 ## Proje bilgileri
 
@@ -191,7 +191,7 @@ CPU üzerinde çalışır: internet, ticari model veya bulut servisi kullanılma
 
 ## Hızlı kurulum
 
-Gereksinimler: Windows 10/11, 16 GB RAM, [Ollama](https://ollama.com/download),
+Gereksinimler: Windows 10/11, 12 GB RAM (16 GB önerilir), [Ollama](https://ollama.com/download),
 [Docker Desktop](https://www.docker.com/products/docker-desktop) (WSL 2), Python 3 (sadece testler ve `tools/` için).
 İnternet **sadece** 1. adımda (model indirme) gerekir; sonrası tamamen internetsiz çalışır.
 Ayrıntılı adım adım kurulum: **[INSTALL.md](INSTALL.md)**. Open WebUI olmadan veya Ubuntu WSL'de: **[HOW_TO_IMPLEMENT.md](HOW_TO_IMPLEMENT.md)** (`tools/rag_cli.py`).
@@ -261,9 +261,9 @@ hataları, yetkilendirme, niyet). Her katman diğerlerinin kör noktalarını ka
 | Klasör | İçerik | Sorumlu |
 |---|---|---|
 | `filter/` | Open WebUI Filter olarak statik ön tarama (sadece standart kütüphane) | Furkan |
-| `setup/`, `model/` | Open WebUI başlatma betiği, RAG şablonu, Modelfile, sistem prompt | Furkan, Nehir |
+| `setup/`, `model/` | Kurulum ve Open WebUI yapılandırma betikleri, RAG şablonu, Modelfile, sistem prompt | Furkan, Nehir |
 | `knowledge-base/cwe/` | 26 açık dokümanı + karar rehberi | Nehir |
-| `knowledge-base/malware/` | 14 zararlı davranış dokümanı + karar rehberi | Zeynep |
+| `knowledge-base/malware/` | 13 zararlı davranış dokümanı + karar rehberi | Zeynep |
 | `tests/` | `rag_test.py` değerlendirmesi, 14 hazır + 31 zor vaka | Zeynep, Nehir |
 | `INSTALL.md` | Değerlendirici için adım adım kurulum | hepsi |
 | `tools/` | `rag_cli.py` (Ollama ile embed / arama / analiz, Open WebUI'siz), `make_rag_zip.py` (rag.zip'i üretir) | Furkan |
